@@ -7,24 +7,48 @@ extends Node3D
 var direction := 1.0
 
 func _ready() -> void:
-    position = Vector3(start_x, 0.45, lane_z)
-    var body := MeshInstance3D.new()
+    position = Vector3(start_x, 0.0, lane_z)
+    var paint_colors := [Color(0.78, 0.12, 0.10), Color(0.12, 0.34, 0.72), Color(0.82, 0.72, 0.18), Color(0.78, 0.80, 0.82), Color(0.12, 0.48, 0.34)]
+    var paint := _mat(paint_colors[randi() % paint_colors.size()], 0.35, 0.25)
+    var glass := _mat(Color(0.08, 0.20, 0.28), 0.18, 0.35)
+    var rubber := _mat(Color(0.025, 0.03, 0.035))
+    var body := _box(Vector3(3.8, 0.78, 1.8), Vector3(0, 0.75, 0), paint)
+    var cabin := _box(Vector3(1.9, 0.82, 1.48), Vector3(-0.1, 1.48, 0), glass)
+    _box(Vector3(1.15, 0.12, 1.5), Vector3(-0.1, 1.92, 0), paint)
+    for side in [-1.0, 1.0]:
+        for axle in [-1.25, 1.25]:
+            var wheel := MeshInstance3D.new()
+            var wheel_mesh := CylinderMesh.new()
+            wheel_mesh.top_radius = 0.38
+            wheel_mesh.bottom_radius = 0.38
+            wheel_mesh.height = 0.22
+            wheel.mesh = wheel_mesh
+            wheel.rotation_degrees.x = 90
+            wheel.position = Vector3(axle, 0.4, side * 0.93)
+            wheel.material_override = rubber
+            add_child(wheel)
+        _box(Vector3(0.16, 0.22, 0.08), Vector3(1.94, 0.85, side * 0.53), _mat(Color(1.0, 0.86, 0.52), 0.25, 0.0, Color(0.9, 0.68, 0.22)))
+        _box(Vector3(0.16, 0.22, 0.08), Vector3(-1.94, 0.85, side * 0.53), _mat(Color(0.92, 0.035, 0.025), 0.25, 0.0, Color(0.8, 0.02, 0.01)))
+
+func _mat(color: Color, roughness := 0.7, metallic := 0.0, emission := Color.BLACK) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = roughness
+    material.metallic = metallic
+    if emission != Color.BLACK:
+        material.emission_enabled = true
+        material.emission = emission
+    return material
+
+func _box(size: Vector3, pos: Vector3, material: Material) -> MeshInstance3D:
+    var instance := MeshInstance3D.new()
     var mesh := BoxMesh.new()
-    mesh.size = Vector3(2.2, 0.8, 1.15)
-    body.mesh = mesh
-    var paint := StandardMaterial3D.new()
-    paint.albedo_color = Color(0.8, 0.18, 0.12)
-    body.material_override = paint
-    add_child(body)
-    var roof := MeshInstance3D.new()
-    var roof_mesh := BoxMesh.new()
-    roof_mesh.size = Vector3(1.0, 0.48, 0.95)
-    roof.mesh = roof_mesh
-    roof.position.y = 0.58
-    var glass := StandardMaterial3D.new()
-    glass.albedo_color = Color(0.12, 0.25, 0.32)
-    roof.material_override = glass
-    add_child(roof)
+    mesh.size = size
+    instance.mesh = mesh
+    instance.position = pos
+    instance.material_override = material
+    add_child(instance)
+    return instance
 
 func _process(delta: float) -> void:
     position.x += speed * direction * delta
