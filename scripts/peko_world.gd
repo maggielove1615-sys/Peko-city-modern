@@ -14,6 +14,7 @@ var facing := 1.0
 var walk_phase := 0.0
 var outfit_index := 0
 var hair_index := 0
+var accessory_index := 0
 var room_message := "¡Bienvenida a tu casa, Peko!"
 var message_timer := 4.0
 var interacting := false
@@ -74,6 +75,8 @@ func _build_touch_ui() -> void:
     outfit.pressed.connect(_change_outfit)
     var hair := _make_button(ui, "PEINADO", Vector2(920, 18), Vector2(150, 54))
     hair.pressed.connect(_change_hair)
+    var accessory := _make_button(ui, "ADORNO", Vector2(750, 18), Vector2(150, 54))
+    accessory.pressed.connect(_change_accessory)
 
 func _make_button(parent: Node, caption: String, pos: Vector2, size: Vector2) -> Button:
     var b := Button.new()
@@ -109,6 +112,11 @@ func _change_outfit() -> void:
 func _change_hair() -> void:
     hair_index = (hair_index + 1) % hair_colors.size()
     _say("¡Peinado nuevo! ✨")
+
+func _change_accessory() -> void:
+    accessory_index = (accessory_index + 1) % 4
+    var messages := ["¡Lazo nuevo! 🎀", "¡Una coronita brillante! 👑", "¡Una flor en el cabello! 🌼", "Look natural, sin adornos."]
+    _say(messages[accessory_index])
 
 func _interact() -> void:
     if player_x < 390.0:
