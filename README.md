@@ -1,34 +1,20 @@
-# Peko City Modern
+# Peko World 💗
 
-Proyecto independiente de ciudad 3D para Android hecho con Godot 4.4.1. Se trabaja sobre una copia y no modifica el mapa original de Mini Block Craft.
+Peko World is an original 2D cozy social-play game prototype for Android, made with Godot 4. It takes inspiration from the broad dollhouse/social-play genre while using original characters, art, names, scenes and code.
 
-## Lo que ya existe en el prototipo
-- Escenario urbano de 160 x 160 metros con avenida principal, aceras, cruces peatonales y señalización.
-- 16 edificios de distintas alturas, fachadas con ventanas, cornisas y elementos de azotea.
-- Un primer local con entrada abierta e interior transitable, mostrador, estanterías, cristales e iluminación interior.
-- Parque pequeño, árboles, bancos y farolas.
-- Personaje con modelo visible, movimiento y salto.
-- 10 peatones con cuerpo, cabeza, brazos y piernas que deambulan por la ciudad.
-- 5 vehículos de tráfico con carrocería, cabina, ruedas y luces.
-- Un automóvil que se puede conducir y dejar.
-- Ciclo básico de día y noche, luces de calle y semáforos de demostración.
-- Controles táctiles para caminar, saltar/frenar, entrar/salir del coche y cambiar iluminación.
+## First playable milestone
+- Pastel dollhouse home with living room, kitchen, wardrobe and bedroom.
+- Original chibi avatar drawn in code.
+- Walk left and right, jump, sit on the sofa and interact with the fridge.
+- Change outfit and hair colors using on-screen buttons.
+- Touch controls designed for phones.
+- No copied Avatar World characters, artwork, logos, audio or extracted assets.
 
-## Controles
-- WASD o flechas: caminar / conducir.
-- Espacio: saltar a pie; frenar al conducir.
-- E: entrar o salir del automóvil cuando estés cerca.
-- En pantalla: flechas, SALTAR / FRENO, ENTRAR / SALIR, LUCES y DÍA / NOCHE.
+## Controls
+- Touch: left/right, jump, use, clothes, hairstyle.
+- Keyboard for desktop testing: A/D or arrow keys to walk; on-screen buttons for the other actions.
 
-## Comprobaciones automáticas
-La validación en Godot 4.4.1 importa el proyecto y ejecuta la escena principal. También se ejecuta una prueba de humo que comprueba que existen el jugador, el coche conducible, al menos 16 edificios, 10 peatones y 5 vehículos de tráfico, y que el jugador queda apoyado sobre el suelo. Esta prueba no sustituye una prueba visual y de controles en un teléfono Android real.
+## Build
+Open this folder in Godot 4.4.1 and run `scenes/main.tscn`. Android export is configured by the repository workflow.
 
-## Pendiente para acercarse al juego completo
-- Más edificios con interiores y puertas/interacciones.
-- Sistema eléctrico de ciudad con alimentación, interruptores, transformadores y fallos.
-- Semáforos conectados a reglas de tráfico y vehículos que respeten las señales.
-- Más modelos de vehículos, conducción y tráfico con rutas.
-- Cámara táctil ajustable, animaciones, sonido, clima y optimización móvil.
-- Pruebas de instalación y funcionamiento en dispositivos Android físicos.
-
-**Estado:** prototipo en desarrollo. Una compilación APK exitosa no significa que todas las funciones planeadas estén terminadas ni que el juego final esté completo.
+This is an early playable prototype, not the complete planned game. Future milestones: character creator, draggable objects, more homes and public locations, pets, NPC characters, and save/load.
