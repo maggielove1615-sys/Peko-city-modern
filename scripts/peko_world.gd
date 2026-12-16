@@ -237,13 +237,13 @@ func _draw_garden() -> void:
         draw_circle(Vector2(cloud_x + 58, 108), 23, Color("#ffffff"))
     draw_rect(Rect2(1800, 365, 600, 355), Color("#a9d98e"))
     draw_rect(Rect2(1800, 430, 600, 290), Color("#8fc978"))
-    draw_polygon(PackedVector2Array([
+    draw_colored_polygon(PackedVector2Array([
         Vector2(1990, 720), Vector2(2080, 720), Vector2(2210, 430),
         Vector2(2140, 430)
     ]), Color("#e8d5ad"))
     for i in range(7):
         var px := 2025.0 + i * 25.0
-        draw_ellipse(Rect2(Vector2(px, 610 - i * 25), Vector2(42, 20)), Color("#f5e6c7"))
+        _draw_oval(Vector2(px + 21, 620 - i * 25), 21, 10, Color("#f5e6c7"))
     for fx in range(1810, 2390, 42):
         draw_rect(Rect2(fx, 300, 9, 120), Color("#fff4df"))
         draw_colored_polygon(PackedVector2Array([Vector2(fx - 2, 302), Vector2(fx + 4, 282), Vector2(fx + 11, 302)]), Color("#fff4df"))
