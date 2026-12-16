@@ -11,6 +11,7 @@ var player_x := 210.0
 var player_y := FLOOR_Y
 var velocity_y := 0.0
 var facing := 1.0
+var walk_phase := 0.0
 var outfit_index := 0
 var hair_index := 0
 var room_message := "¡Bienvenida a tu casa, Peko!"
@@ -38,6 +39,7 @@ func _process(delta: float) -> void:
     if direction != 0.0:
         facing = sign(direction)
         sitting = false
+        walk_phase += delta * 11.0
     player_x = clampf(player_x + direction * WALK_SPEED * delta, 55.0, WORLD_WIDTH - 55.0)
     if jump_requested and is_on_floor():
         velocity_y = -560.0
@@ -232,8 +234,9 @@ func _draw_avatar(p: Vector2) -> void:
         draw_rect(Rect2(p.x - 20, p.y - 74, 40, 53), outfit_colors[outfit_index], true)
         draw_circle(p + Vector2(-13, -24), 8, Color("#f4bd9f"))
         draw_circle(p + Vector2(13, -24), 8, Color("#f4bd9f"))
-        draw_line(p + Vector2(-9, -23), p + Vector2(-11, -4), Color("#f4bd9f"), 8.0)
-        draw_line(p + Vector2(9, -23), p + Vector2(11, -4), Color("#f4bd9f"), 8.0)
+        var swing := sin(walk_phase) * 10.0 if held_left or held_right or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_D) else 0.0
+        draw_line(p + Vector2(-17, -42), p + Vector2(-20 + swing, -23), Color("#f4bd9f"), 8.0)
+        draw_line(p + Vector2(17, -42), p + Vector2(20 - swing, -23), Color("#f4bd9f"), 8.0)
     draw_circle(p + Vector2(0, -94), 27, Color("#f6c6a9"))
     draw_circle(p + Vector2(-25, -92), 10, hair_colors[hair_index])
     draw_circle(p + Vector2(25, -92), 10, hair_colors[hair_index])
@@ -243,5 +246,6 @@ func _draw_avatar(p: Vector2) -> void:
     draw_arc(p + Vector2(0, -85), 7, 0.2, PI - 0.2, 12, Color("#c96d75"), 2.5)
     draw_circle(p + Vector2(-19, -84), 5, Color("#ee9996"))
     draw_circle(p + Vector2(19, -84), 5, Color("#ee9996"))
-    draw_line(p + Vector2(-8, -3), p + Vector2(-10, 10), Color("#f4bd9f"), 8.0)
-    draw_line(p + Vector2(8, -3), p + Vector2(10, 10), Color("#f4bd9f"), 8.0)
+    var leg_swing := sin(walk_phase) * 8.0 if held_left or held_right or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_D) else 0.0
+    draw_line(p + Vector2(-8, -3), p + Vector2(-10 + leg_swing, 10), Color("#f4bd9f"), 8.0)
+    draw_line(p + Vector2(8, -3), p + Vector2(10 - leg_swing, 10), Color("#f4bd9f"), 8.0)
