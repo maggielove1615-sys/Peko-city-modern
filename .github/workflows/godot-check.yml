@@ -24,3 +24,6 @@ jobs:
 
       - name: Run main scene headlessly
         run: timeout 30s Godot_v4.4.1-stable_linux.x86_64 --headless --path . --quit-after 5
+
+      - name: Smoke test city population and player ground collision
+        run: timeout 30s Godot_v4.4.1-stable_linux.x86_64 --headless --path . --script res://scripts/smoke_test.gd
