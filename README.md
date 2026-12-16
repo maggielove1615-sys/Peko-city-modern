@@ -1,20 +1,24 @@
 # Peko World 💗
 
-Peko World is an original 2D cozy social-play game prototype for Android, made with Godot 4. It takes inspiration from the broad dollhouse/social-play genre while using original characters, art, names, scenes and code.
+Peko World is an original 2D cozy social-play game in development for Android, built with Godot 4.4.1. It belongs to the dollhouse/social-play genre, with its own characters, scenery, names, code and visual identity.
 
-## First playable milestone
-- Pastel dollhouse home with living room, kitchen, wardrobe and bedroom.
-- Original chibi avatar drawn in code.
-- Walk left and right, jump, sit on the sofa and interact with the fridge.
-- Change outfit and hair colors using on-screen buttons.
-- Touch controls designed for phones.
-- No copied Avatar World characters, artwork, logos, audio or extracted assets.
+## Current playable milestone
+- Pastel dollhouse with living room, kitchen, wardrobe, bedroom and an outdoor garden.
+- Garden details include a pond, flowering beds, a playhouse, picnic table, tree and a little cat companion.
+- Original chibi avatar with walking animation, jumping, sitting and palette-based outfit and hair changes.
+- Accessory selector with bow, crown, flower and natural looks.
+- Day/night toggle with moonlight and stars visible through the windows and in the garden.
+- Interactive sofa, refrigerator, wardrobe and garden cat; the cat reacts with floating hearts when petted.
+- Touch controls for movement, jumping and interaction.
 
 ## Controls
-- Touch: left/right, jump, use, clothes, hairstyle.
-- Keyboard for desktop testing: A/D or arrow keys to walk; on-screen buttons for the other actions.
+- Touch: left/right, jump, use, clothes, hairstyle, accessory and day/night.
+- Keyboard for desktop testing: A/D or arrow keys to walk; use the on-screen buttons for other actions.
 
 ## Build
-Open this folder in Godot 4.4.1 and run `scenes/main.tscn`. Android export is configured by the repository workflow.
+Open this folder in Godot 4.4.1 and run `scenes/main.tscn`. The Android APK is built by the repository's GitHub Actions workflow.
 
-This is an early playable prototype, not the complete planned game. Future milestones: character creator, draggable objects, more homes and public locations, pets, NPC characters, and save/load.
+## Development status
+This is still an early playable prototype, not yet comparable in art quality, amount of content or polish to Avatar World, Toca Boca World or Miga World. Major work remains: professionally polished original character art and animations, drag-and-drop objects, more rooms and locations, additional characters and pets, richer interactions, saving/loading, sound and final mobile testing.
+
+No Avatar World, Toca Boca World or Miga World characters, artwork, logos, audio or extracted assets are copied.
