@@ -30,6 +30,9 @@ var jump_requested := false
 var outfit_colors := [Color("#ff6fae"), Color("#68b9ef"), Color("#9c7be8"), Color("#ffad55"), Color("#63c99b")]
 var hair_colors := [Color("#543326"), Color("#f0bf55"), Color("#211b27"), Color("#cf7251"), Color("#a98a68")]
 
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+        _save_game()
 func _ready() -> void:
     get_viewport().size_changed.connect(queue_redraw)
     _load_game()
