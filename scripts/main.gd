@@ -91,7 +91,7 @@ func _make_city() -> void:
     var line_mat := _material(Color(0.96, 0.82, 0.36), 0.55, 0.0, Color(0.45, 0.30, 0.04))
     var white_mat := _material(Color(0.92, 0.93, 0.90))
     # Critical: the ground now has a real physics collider. The old build had only a visible mesh.
-    _solid_box(self, Vector3(160, 1.0, 160), Vector3(0, -0.55, 0), ground_mat)
+    _solid_box(self, Vector3(160, 1.0, 160), Vector3(0, -0.48, 0), ground_mat)
 
     # Main crossroad and sidewalks.
     _box(self, Vector3(18, 0.08, 160), Vector3(0, -0.015, 0), road_mat)
