@@ -19,6 +19,8 @@ var room_message := "¡Bienvenida a tu casa, Peko!"
 var message_timer := 4.0
 var pet_happy_timer := 0.0
 var night_mode := false
+var decor_positions := [Vector2(520, 500), Vector2(1080, 500), Vector2(1740, 515)]
+var dragging_decor := -1
 var interacting := false
 var sitting := false
 var fridge_open := false
@@ -33,6 +35,42 @@ func _ready() -> void:
     _build_touch_ui()
     queue_redraw()
 
+func _input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            _try_start_decor_drag(event.position)
+        else:
+            _finish_decor_drag()
+    elif event is InputEventScreenDrag and dragging_decor >= 0:
+        _move_decor(event.position)
+    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+        if event.pressed:
+            _try_start_decor_drag(event.position)
+        else:
+            _finish_decor_drag()
+    elif event is InputEventMouseMotion and dragging_decor >= 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+        _move_decor(event.position)
+
+func _try_start_decor_drag(screen_position: Vector2) -> void:
+    var camera_x := clampf(player_x - 640.0, 0.0, WORLD_WIDTH - 1280.0)
+    var world_position := screen_position + Vector2(camera_x, 0.0)
+    for i in range(decor_positions.size()):
+        if world_position.distance_to(decor_positions[i] + Vector2(0, -25)) < 58.0:
+            dragging_decor = i
+            _say("¡Mueve la maceta a tu rincón favorito! 🌿")
+            return
+
+func _move_decor(screen_position: Vector2) -> void:
+    var camera_x := clampf(player_x - 640.0, 0.0, WORLD_WIDTH - 1280.0)
+    var world_position := screen_position + Vector2(camera_x, 0.0)
+    decor_positions[dragging_decor] = Vector2(clampf(world_position.x, 40.0, WORLD_WIDTH - 40.0), clampf(world_position.y + 15.0, 420.0, 555.0))
+    queue_redraw()
+
+func _finish_decor_drag() -> void:
+    if dragging_decor >= 0:
+        dragging_decor = -1
+        _say("¡Qué bonito quedó ese rincón! ✨")
+        queue_redraw()
 func _process(delta: float) -> void:
     var direction := 0.0
     if held_left or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
@@ -202,7 +240,7 @@ func _draw_room_one() -> void:
     draw_rect(Rect2(220, 420, 115, 78), Color("#ffd4df"), true)
     draw_rect(Rect2(390, 470, 120, 24), Color("#9a654f"), true)
     draw_rect(Rect2(410, 430, 80, 45), Color("#e7bc85"), true)
-    _draw_plant(Vector2(520, 500))
+    _draw_plant(decor_positions[0])
 
 func _draw_kitchen() -> void:
     draw_rect(Rect2(650, 110, 470, 26), Color("#f4b6a7"), true)
@@ -222,7 +260,7 @@ func _draw_kitchen() -> void:
     draw_rect(Rect2(700, 360, 140, 105), Color("#f8e7d7"), true)
     draw_circle(Vector2(735, 390), 17, Color("#e9a2aa"))
     draw_circle(Vector2(790, 390), 17, Color("#a5cfa0"))
-    _draw_plant(Vector2(1080, 500))
+    _draw_plant(decor_positions[1])
 
 func _draw_wardrobe() -> void:
     draw_rect(Rect2(1270, 100, 180, 360), Color("#b98a78"), true)
@@ -242,7 +280,7 @@ func _draw_bedroom() -> void:
     draw_rect(Rect2(1400, 390, 110, 65), Color("#fff1f5"), true)
     draw_rect(Rect2(1620, 390, 110, 120), Color("#e8b0a1"), true)
     draw_circle(Vector2(1675, 370), 35, Color("#f5cf7e"))
-    _draw_plant(Vector2(1740, 515))
+    _draw_plant(decor_positions[2])
 
 func _draw_garden() -> void:
     # A sunny outdoor garden with its own play area beyond the house.
@@ -332,6 +370,8 @@ func _draw_plant(p: Vector2) -> void:
     draw_circle(p + Vector2(-15, -40), 16, Color("#80c58c"))
     draw_circle(p + Vector2(15, -52), 17, Color("#6bb47b"))
     draw_circle(p + Vector2(0, -68), 15, Color("#9ad18d"))
+    if dragging_decor >= 0:
+        draw_arc(p + Vector2(0, -25), 34, 0, TAU, 32, Color("#fff2a8"), 3.0)
 
 func _draw_avatar(p: Vector2) -> void:
     # Original cute chibi avatar, with swappable hair and outfit palettes.
