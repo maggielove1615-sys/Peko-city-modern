@@ -50,9 +50,13 @@ jobs:
       - name: Import project
         run: godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path . --quit
       - name: Export APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --path . --export-debug "Android" build/PekoWorld.apk
+          godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --verbose --path . --export-debug "Android" build/PekoWorld.apk
       - uses: actions/upload-artifact@v4
         with:
           name: PekoWorld-Android-APK
