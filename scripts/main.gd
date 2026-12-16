@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const NPC_SCRIPT = preload("res://scripts/npc.gd")
 const TRAFFIC_CAR_SCRIPT = preload("res://scripts/traffic_car.gd")
+const DRIVABLE_VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
 
 var street_lights: Array[OmniLight3D] = []
 var lights_on := true
@@ -20,6 +21,7 @@ func _ready() -> void:
     _make_pedestrians()
     _make_traffic()
     _make_traffic_signals()
+    _make_drivable_vehicle()
     _make_mobile_controls()
 
 func _material(color: Color, roughness := 0.85) -> StandardMaterial3D:
@@ -102,6 +104,13 @@ func _make_player() -> void:
     player.set_script(PLAYER_SCRIPT)
     add_child(player)
 
+func _make_drivable_vehicle() -> void:
+    var car := CharacterBody3D.new()
+    car.name = "PlayerCar"
+    car.position = Vector3(0, 0.15, -7)
+    car.set_script(DRIVABLE_VEHICLE_SCRIPT)
+    add_child(car)
+
 func _make_pedestrians() -> void:
     for i in range(5):
         var npc := CharacterBody3D.new()
@@ -170,6 +179,7 @@ func _make_mobile_controls() -> void:
     right_panel.anchor_bottom = 0.98
     layer.add_child(right_panel)
     _add_action_button(right_panel, "SALTAR", "jump")
+    _add_action_button(right_panel, "ENTRAR / SALIR", "interact")
     var light_button := Button.new()
     light_button.text = "LUCES: ON"
     light_button.custom_minimum_size = Vector2(140, 52)
