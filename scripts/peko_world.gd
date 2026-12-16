@@ -32,6 +32,7 @@ var hair_colors := [Color("#543326"), Color("#f0bf55"), Color("#211b27"), Color(
 
 func _ready() -> void:
     get_viewport().size_changed.connect(queue_redraw)
+    _load_game()
     _build_touch_ui()
     queue_redraw()
 
@@ -70,6 +71,7 @@ func _finish_decor_drag() -> void:
     if dragging_decor >= 0:
         dragging_decor = -1
         _say("¡Qué bonito quedó ese rincón! ✨")
+        _save_game()
         queue_redraw()
 func _process(delta: float) -> void:
     var direction := 0.0
@@ -152,19 +154,45 @@ func _button_style(color: Color) -> StyleBoxFlat:
 func _change_outfit() -> void:
     outfit_index = (outfit_index + 1) % outfit_colors.size()
     _say("¡Nuevo conjunto! Tu estilo, tus reglas 💖")
+    _save_game()
 
 func _change_hair() -> void:
     hair_index = (hair_index + 1) % hair_colors.size()
     _say("¡Peinado nuevo! ✨")
+    _save_game()
 
+func _load_game() -> void:
+    var data := ConfigFile.new()
+    if data.load("user://peko_world_save.cfg") != OK:
+        return
+    player_x = clampf(float(data.get_value("player", "x", player_x)), 55.0, WORLD_WIDTH - 55.0)
+    outfit_index = int(data.get_value("player", "outfit", outfit_index)) % outfit_colors.size()
+    hair_index = int(data.get_value("player", "hair", hair_index)) % hair_colors.size()
+    accessory_index = int(data.get_value("player", "accessory", accessory_index)) % 4
+    night_mode = bool(data.get_value("world", "night", night_mode))
+    var saved_decor = data.get_value("world", "decor", decor_positions)
+    if saved_decor is Array and saved_decor.size() == decor_positions.size():
+        decor_positions = saved_decor
+
+func _save_game() -> void:
+    var data := ConfigFile.new()
+    data.set_value("player", "x", player_x)
+    data.set_value("player", "outfit", outfit_index)
+    data.set_value("player", "hair", hair_index)
+    data.set_value("player", "accessory", accessory_index)
+    data.set_value("world", "night", night_mode)
+    data.set_value("world", "decor", decor_positions)
+    data.save("user://peko_world_save.cfg")
 func _toggle_day_night() -> void:
     night_mode = not night_mode
     _say("¡Se encendieron las lucecitas! 🌙" if night_mode else "¡Buenos días, Peko! ☀️")
+    _save_game()
 
 func _change_accessory() -> void:
     accessory_index = (accessory_index + 1) % 4
     var messages := ["¡Lazo nuevo! 🎀", "¡Una coronita brillante! 👑", "¡Una flor en el cabello! 🌼", "Look natural, sin adornos."]
     _say(messages[accessory_index])
+    _save_game()
 
 func _interact() -> void:
     if player_x < 600.0:
