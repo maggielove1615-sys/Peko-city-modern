@@ -135,6 +135,7 @@ func _draw() -> void:
     for x in [0.0, 600.0, 1200.0]:
         draw_rect(Rect2(Vector2(x + 18, 35), Vector2(564, 350)), Color("#f9dfe5"))
         draw_rect(Rect2(Vector2(x + 35, 52), Vector2(530, 316)), Color("#fff5f1"))
+    draw_set_transform(Vector2(-camera_x, 0))
     _draw_room_one()
     _draw_kitchen()
     _draw_wardrobe()
@@ -147,13 +148,14 @@ func _draw() -> void:
     for x in range(0, 1800, 55):
         draw_line(Vector2(float(x), 570), Vector2(float(x), 720), Color("#c98f6e"), 2.0)
     draw_line(Vector2(0, 570), Vector2(1800, 570), Color("#a96e60"), 8.0)
-    _draw_avatar(Vector2(player_x - camera_x, player_y - 12.0))
+    _draw_avatar(Vector2(player_x, player_y - 12.0))
+    draw_set_transform(Vector2.ZERO)
     # HUD and room labels.
-    draw_rect(Rect2(Vector2(22, 18), Vector2(400, 66)), Color(1, 1, 1, 0.88), true, 18.0)
+    draw_rect(Rect2(Vector2(22, 18), Vector2(400, 66)), Color(1, 1, 1, 0.88), true)
     draw_string(ThemeDB.fallback_font, Vector2(44, 48), "PEKO WORLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color("#a64f7a"))
     draw_string(ThemeDB.fallback_font, Vector2(45, 70), "Mi casita · Explora y juega", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#805d69"))
     if message_timer > 0.0:
-        draw_rect(Rect2(Vector2(350, 92), Vector2(580, 52)), Color(1, 1, 1, 0.92), true, 18.0)
+        draw_rect(Rect2(Vector2(350, 92), Vector2(580, 52)), Color(1, 1, 1, 0.92), true)
         draw_string(ThemeDB.fallback_font, Vector2(375, 125), room_message, HORIZONTAL_ALIGNMENT_LEFT, 540, 19, Color("#87516d"))
     draw_string(ThemeDB.fallback_font, Vector2(35, 555), "SALA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9b6874"))
     draw_string(ThemeDB.fallback_font, Vector2(660, 555), "COCINA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9b6874"))
@@ -161,53 +163,53 @@ func _draw() -> void:
 
 func _draw_room_one() -> void:
     # Window, curtains and sofa.
-    draw_rect(Rect2(65, 95, 210, 180), Color("#9bd8ee"), true, 16.0)
+    draw_rect(Rect2(65, 95, 210, 180), Color("#9bd8ee"), true)
     draw_rect(Rect2(160, 95, 8, 180), Color("#fff8f2"))
     draw_rect(Rect2(65, 180, 210, 8), Color("#fff8f2"))
     draw_rect(Rect2(45, 78, 22, 218), Color("#e9a0bd"))
     draw_rect(Rect2(275, 78, 22, 218), Color("#e9a0bd"))
-    draw_rect(Rect2(70, 405, 310, 120), Color("#e987aa"), true, 30.0)
-    draw_rect(Rect2(88, 380, 274, 92), Color("#f4a9c2"), true, 28.0)
-    draw_rect(Rect2(105, 420, 100, 78), Color("#ffd4df"), true, 20.0)
-    draw_rect(Rect2(220, 420, 115, 78), Color("#ffd4df"), true, 20.0)
-    draw_rect(Rect2(390, 470, 120, 24), Color("#9a654f"), true, 8.0)
-    draw_rect(Rect2(410, 430, 80, 45), Color("#e7bc85"), true, 8.0)
+    draw_rect(Rect2(70, 405, 310, 120), Color("#e987aa"), true)
+    draw_rect(Rect2(88, 380, 274, 92), Color("#f4a9c2"), true)
+    draw_rect(Rect2(105, 420, 100, 78), Color("#ffd4df"), true)
+    draw_rect(Rect2(220, 420, 115, 78), Color("#ffd4df"), true)
+    draw_rect(Rect2(390, 470, 120, 24), Color("#9a654f"), true)
+    draw_rect(Rect2(410, 430, 80, 45), Color("#e7bc85"), true)
     _draw_plant(Vector2(520, 500))
 
 func _draw_kitchen() -> void:
-    draw_rect(Rect2(650, 110, 470, 26), Color("#f4b6a7"), true, 12.0)
-    draw_rect(Rect2(650, 330, 470, 190), Color("#f5c5a9"), true, 12.0)
-    draw_rect(Rect2(665, 345, 440, 18), Color("#fff0df"), true, 6.0)
-    draw_rect(Rect2(700, 150, 130, 180), Color("#b8e4ec"), true, 14.0)
-    draw_rect(Rect2(850, 145, 140, 190), Color("#fff8f1"), true, 12.0)
-    draw_rect(Rect2(865, 165, 110, 150), Color("#d6eaf0"), true, 8.0)
+    draw_rect(Rect2(650, 110, 470, 26), Color("#f4b6a7"), true)
+    draw_rect(Rect2(650, 330, 470, 190), Color("#f5c5a9"), true)
+    draw_rect(Rect2(665, 345, 440, 18), Color("#fff0df"), true)
+    draw_rect(Rect2(700, 150, 130, 180), Color("#b8e4ec"), true)
+    draw_rect(Rect2(850, 145, 140, 190), Color("#fff8f1"), true)
+    draw_rect(Rect2(865, 165, 110, 150), Color("#d6eaf0"), true)
     if fridge_open:
-        draw_rect(Rect2(995, 150, 115, 190), Color("#d5edf1"), true, 10.0)
-        draw_rect(Rect2(990, 150, 22, 190), Color("#a5ccd6"), true, 7.0)
+        draw_rect(Rect2(995, 150, 115, 190), Color("#d5edf1"), true)
+        draw_rect(Rect2(990, 150, 22, 190), Color("#a5ccd6"), true)
         draw_circle(Vector2(1030, 210), 10, Color("#ff7c9e"))
         draw_circle(Vector2(1060, 255), 10, Color("#f6be58"))
-    draw_rect(Rect2(700, 360, 140, 105), Color("#f8e7d7"), true, 10.0)
+    draw_rect(Rect2(700, 360, 140, 105), Color("#f8e7d7"), true)
     draw_circle(Vector2(735, 390), 17, Color("#e9a2aa"))
     draw_circle(Vector2(790, 390), 17, Color("#a5cfa0"))
     _draw_plant(Vector2(1080, 500))
 
 func _draw_wardrobe() -> void:
-    draw_rect(Rect2(1270, 100, 180, 360), Color("#b98a78"), true, 12.0)
-    draw_rect(Rect2(1284, 115, 78, 330), Color("#e9bda0"), true, 8.0)
-    draw_rect(Rect2(1370, 115, 65, 330), Color("#e9bda0"), true, 8.0)
+    draw_rect(Rect2(1270, 100, 180, 360), Color("#b98a78"), true)
+    draw_rect(Rect2(1284, 115, 78, 330), Color("#e9bda0"), true)
+    draw_rect(Rect2(1370, 115, 65, 330), Color("#e9bda0"), true)
     draw_circle(Vector2(1350, 275), 6, Color("#8b5b4a"))
     draw_circle(Vector2(1380, 275), 6, Color("#8b5b4a"))
     for i in range(4):
-        draw_rect(Rect2(1480, 175 + i * 65, 150, 12), Color("#d69a83"), true, 5.0)
+        draw_rect(Rect2(1480, 175 + i * 65, 150, 12), Color("#d69a83"), true)
     for i in range(3):
         draw_circle(Vector2(1510 + i * 48, 155), 19, outfit_colors[i])
 
 func _draw_bedroom() -> void:
-    draw_rect(Rect2(1260, 410, 300, 112), Color("#9f85c8"), true, 24.0)
-    draw_rect(Rect2(1280, 375, 260, 90), Color("#bca8df"), true, 22.0)
-    draw_rect(Rect2(1300, 390, 90, 65), Color("#fff1f5"), true, 18.0)
-    draw_rect(Rect2(1400, 390, 110, 65), Color("#fff1f5"), true, 18.0)
-    draw_rect(Rect2(1620, 390, 110, 120), Color("#e8b0a1"), true, 12.0)
+    draw_rect(Rect2(1260, 410, 300, 112), Color("#9f85c8"), true)
+    draw_rect(Rect2(1280, 375, 260, 90), Color("#bca8df"), true)
+    draw_rect(Rect2(1300, 390, 90, 65), Color("#fff1f5"), true)
+    draw_rect(Rect2(1400, 390, 110, 65), Color("#fff1f5"), true)
+    draw_rect(Rect2(1620, 390, 110, 120), Color("#e8b0a1"), true)
     draw_circle(Vector2(1675, 370), 35, Color("#f5cf7e"))
     _draw_plant(Vector2(1740, 515))
 
@@ -215,7 +217,7 @@ func _draw_garden() -> void:
     draw_rect(Rect2(1800, 0, 1, 1), Color.TRANSPARENT)
 
 func _draw_plant(p: Vector2) -> void:
-    draw_rect(Rect2(p.x - 15, p.y - 5, 30, 32), Color("#d88c70"), true, 6.0)
+    draw_rect(Rect2(p.x - 15, p.y - 5, 30, 32), Color("#d88c70"), true)
     draw_line(p, p + Vector2(0, -55), Color("#5eaa78"), 6.0)
     draw_circle(p + Vector2(-15, -40), 16, Color("#80c58c"))
     draw_circle(p + Vector2(15, -52), 17, Color("#6bb47b"))
@@ -224,10 +226,10 @@ func _draw_plant(p: Vector2) -> void:
 func _draw_avatar(p: Vector2) -> void:
     # Original cute chibi avatar, with swappable hair and outfit palettes.
     if sitting:
-        draw_ellipse(p + Vector2(0, -16), Vector2(34, 24), outfit_colors[outfit_index].darkened(0.08))
+        draw_circle(p + Vector2(0, -16), 25.0, outfit_colors[outfit_index].darkened(0.08))
     else:
-        draw_ellipse(p + Vector2(0, -7), Vector2(22, 9), Color(0.35, 0.24, 0.25, 0.22))
-        draw_rect(Rect2(p.x - 20, p.y - 74, 40, 53), outfit_colors[outfit_index], true, 14.0)
+        draw_circle(p + Vector2(0, -7), 12.0, Color(0.35, 0.24, 0.25, 0.22))
+        draw_rect(Rect2(p.x - 20, p.y - 74, 40, 53), outfit_colors[outfit_index], true)
         draw_circle(p + Vector2(-13, -24), 8, Color("#f4bd9f"))
         draw_circle(p + Vector2(13, -24), 8, Color("#f4bd9f"))
         draw_line(p + Vector2(-9, -23), p + Vector2(-11, -4), Color("#f4bd9f"), 8.0)
