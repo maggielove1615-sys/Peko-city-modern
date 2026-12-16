@@ -129,16 +129,18 @@ func _change_accessory() -> void:
     _say(messages[accessory_index])
 
 func _interact() -> void:
-    if player_x < 390.0:
+    if player_x < 600.0:
         sitting = not sitting
         _say("Te sentaste a descansar en el sofá 🛋️" if sitting else "¡A seguir explorando!")
-    elif player_x < 690.0:
+    elif player_x < 1200.0:
         fridge_open = not fridge_open
         _say("¡A buscar algo rico en la nevera! 🍓" if fridge_open else "Nevera cerrada.")
-    elif player_x < 1450.0:
+    elif player_x < 1660.0:
         _change_outfit()
     elif player_x < 1800.0:
         _say("¡Tu dormitorio! Pronto podrás decorar cada rincón 🧸")
+    elif player_x < 2050.0:
+        _say("¡Mira todas las flores del jardín! 🌼")
     else:
         pet_happy_timer = 2.2
         _say("¡Michi ronronea feliz! 💗🐱")
