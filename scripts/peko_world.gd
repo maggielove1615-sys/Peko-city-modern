@@ -17,6 +17,7 @@ var hair_index := 0
 var accessory_index := 0
 var room_message := "¡Bienvenida a tu casa, Peko!"
 var message_timer := 4.0
+var pet_happy_timer := 0.0
 var interacting := false
 var sitting := false
 var fridge_open := false
@@ -53,6 +54,8 @@ func _process(delta: float) -> void:
         velocity_y = 0.0
     if message_timer > 0.0:
         message_timer -= delta
+    if pet_happy_timer > 0.0:
+        pet_happy_timer -= delta
     queue_redraw()
 
 func is_on_floor() -> bool:
@@ -130,7 +133,8 @@ func _interact() -> void:
     elif player_x < 1800.0:
         _say("¡Tu dormitorio! Pronto podrás decorar cada rincón 🧸")
     else:
-        _say("¡Michi quiere mimos! 🐱 Toca USAR para saludarlo.")
+        pet_happy_timer = 2.2
+        _say("¡Michi ronronea feliz! 💗🐱")
 
 func _say(message: String) -> void:
     room_message = message
@@ -286,6 +290,13 @@ func _draw_garden_cat(p: Vector2) -> void:
     draw_circle(p + Vector2(15, -46), 5, Color("#e99b9c"))
     draw_line(p + Vector2(-12, -8), p + Vector2(-15, 0), Color("#f0c7a8"), 5.0)
     draw_line(p + Vector2(12, -8), p + Vector2(15, 0), Color("#f0c7a8"), 5.0)
+    if pet_happy_timer > 0.0:
+        draw_circle(p + Vector2(-22, -105), 7, Color("#ff8fb5"))
+        draw_circle(p + Vector2(-12, -105), 7, Color("#ff8fb5"))
+        draw_colored_polygon(PackedVector2Array([p + Vector2(-29, -102), p + Vector2(-5, -102), p + Vector2(-17, -87)]), Color("#ff8fb5"))
+        draw_circle(p + Vector2(25, -125), 5, Color("#ff8fb5"))
+        draw_circle(p + Vector2(33, -125), 5, Color("#ff8fb5"))
+        draw_colored_polygon(PackedVector2Array([p + Vector2(20, -122), p + Vector2(38, -122), p + Vector2(29, -112)]), Color("#ff8fb5"))
 func _draw_oval(center: Vector2, radius_x: float, radius_y: float, color: Color) -> void:
     var points := PackedVector2Array()
     for i in range(32):
