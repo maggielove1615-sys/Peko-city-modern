@@ -18,6 +18,7 @@ var accessory_index := 0
 var room_message := "¡Bienvenida a tu casa, Peko!"
 var message_timer := 4.0
 var pet_happy_timer := 0.0
+var night_mode := false
 var interacting := false
 var sitting := false
 var fridge_open := false
@@ -80,6 +81,8 @@ func _build_touch_ui() -> void:
     hair.pressed.connect(_change_hair)
     var accessory := _make_button(ui, "ADORNO", Vector2(750, 18), Vector2(150, 54))
     accessory.pressed.connect(_change_accessory)
+    var time_button := _make_button(ui, "DÍA / NOCHE", Vector2(555, 18), Vector2(175, 54))
+    time_button.pressed.connect(_toggle_day_night)
 
 func _make_button(parent: Node, caption: String, pos: Vector2, size: Vector2) -> Button:
     var b := Button.new()
@@ -115,6 +118,10 @@ func _change_outfit() -> void:
 func _change_hair() -> void:
     hair_index = (hair_index + 1) % hair_colors.size()
     _say("¡Peinado nuevo! ✨")
+
+func _toggle_day_night() -> void:
+    night_mode = not night_mode
+    _say("¡Se encendieron las lucecitas! 🌙" if night_mode else "¡Buenos días, Peko! ☀️")
 
 func _change_accessory() -> void:
     accessory_index = (accessory_index + 1) % 4
@@ -178,7 +185,11 @@ func _draw() -> void:
 
 func _draw_room_one() -> void:
     # Window, curtains and sofa.
-    draw_rect(Rect2(65, 95, 210, 180), Color("#9bd8ee"), true)
+    draw_rect(Rect2(65, 95, 210, 180), Color("#293d69") if night_mode else Color("#9bd8ee"), true)
+    if night_mode:
+        draw_circle(Vector2(105, 130), 13, Color("#fff1b8"))
+        for star in [Vector2(145, 125), Vector2(210, 145), Vector2(245, 115), Vector2(185, 210)]:
+            draw_circle(star, 3, Color("#fff8d6"))
     draw_rect(Rect2(160, 95, 8, 180), Color("#fff8f2"))
     draw_rect(Rect2(65, 180, 210, 8), Color("#fff8f2"))
     draw_rect(Rect2(45, 78, 22, 218), Color("#e9a0bd"))
@@ -195,7 +206,10 @@ func _draw_kitchen() -> void:
     draw_rect(Rect2(650, 110, 470, 26), Color("#f4b6a7"), true)
     draw_rect(Rect2(650, 330, 470, 190), Color("#f5c5a9"), true)
     draw_rect(Rect2(665, 345, 440, 18), Color("#fff0df"), true)
-    draw_rect(Rect2(700, 150, 130, 180), Color("#b8e4ec"), true)
+    draw_rect(Rect2(700, 150, 130, 180), Color("#293d69") if night_mode else Color("#b8e4ec"), true)
+    if night_mode:
+        draw_circle(Vector2(735, 185), 11, Color("#fff1b8"))
+        draw_circle(Vector2(790, 220), 3, Color("#fff8d6"))
     draw_rect(Rect2(850, 145, 140, 190), Color("#fff8f1"), true)
     draw_rect(Rect2(865, 165, 110, 150), Color("#d6eaf0"), true)
     if fridge_open:
@@ -230,13 +244,19 @@ func _draw_bedroom() -> void:
 
 func _draw_garden() -> void:
     # A sunny outdoor garden with its own play area beyond the house.
-    draw_rect(Rect2(1800, 0, 600, 720), Color("#bce8f4"))
-    for cloud_x in [1900.0, 2180.0, 2350.0]:
-        draw_circle(Vector2(cloud_x, 105), 25, Color("#ffffff"))
-        draw_circle(Vector2(cloud_x + 28, 92), 32, Color("#ffffff"))
-        draw_circle(Vector2(cloud_x + 58, 108), 23, Color("#ffffff"))
-    draw_rect(Rect2(1800, 365, 600, 355), Color("#a9d98e"))
-    draw_rect(Rect2(1800, 430, 600, 290), Color("#8fc978"))
+    draw_rect(Rect2(1800, 0, 600, 720), Color("#26375e") if night_mode else Color("#bce8f4"))
+    if night_mode:
+        draw_circle(Vector2(2310, 105), 42, Color("#fff0b4"))
+        draw_circle(Vector2(2327, 91), 38, Color("#26375e"))
+        for star in [Vector2(1880, 90), Vector2(1970, 150), Vector2(2100, 75), Vector2(2190, 165), Vector2(2370, 210)]:
+            draw_circle(star, 3, Color("#fff8d6"))
+    else:
+        for cloud_x in [1900.0, 2180.0, 2350.0]:
+            draw_circle(Vector2(cloud_x, 105), 25, Color("#ffffff"))
+            draw_circle(Vector2(cloud_x + 28, 92), 32, Color("#ffffff"))
+            draw_circle(Vector2(cloud_x + 58, 108), 23, Color("#ffffff"))
+    draw_rect(Rect2(1800, 365, 600, 355), Color("#577d62") if night_mode else Color("#a9d98e"))
+    draw_rect(Rect2(1800, 430, 600, 290), Color("#496d58") if night_mode else Color("#8fc978"))
     draw_colored_polygon(PackedVector2Array([
         Vector2(1990, 720), Vector2(2080, 720), Vector2(2210, 430),
         Vector2(2140, 430)
