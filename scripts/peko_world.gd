@@ -300,7 +300,19 @@ func _draw_avatar(p: Vector2) -> void:
     draw_circle(p + Vector2(-25, -92), 10, hair_colors[hair_index])
     draw_circle(p + Vector2(25, -92), 10, hair_colors[hair_index])
     draw_arc(p + Vector2(0, -100), 27, PI, TAU, 24, hair_colors[hair_index], 12.0)
-    draw_circle(p + Vector2(-9, -94), 3.5, Color("#49343a"))
+    draw_colored_polygon(PackedVector2Array([p + Vector2(-23, -105), p + Vector2(-12, -118), p + Vector2(-2, -109), p + Vector2(9, -118), p + Vector2(23, -105), p + Vector2(12, -101), p + Vector2(1, -105), p + Vector2(-10, -100)]), hair_colors[hair_index])
+    if accessory_index == 0:
+        draw_circle(p + Vector2(20, -119), 8, Color("#f48ab5"))
+        draw_circle(p + Vector2(31, -119), 8, Color("#f48ab5"))
+        draw_circle(p + Vector2(25, -119), 4, Color("#ffe5a6"))
+    elif accessory_index == 1:
+        draw_colored_polygon(PackedVector2Array([p + Vector2(-15, -119), p + Vector2(-11, -134), p + Vector2(-3, -125), p + Vector2(2, -139), p + Vector2(8, -125), p + Vector2(16, -134), p + Vector2(19, -117)]), Color("#f4cf71"))
+    elif accessory_index == 2:
+        draw_circle(p + Vector2(-24, -116), 8, Color("#ff9fbd"))
+        draw_circle(p + Vector2(-32, -109), 6, Color("#ffd66f"))
+        draw_circle(p + Vector2(-16, -109), 6, Color("#ffd66f"))
+        draw_circle(p + Vector2(-24, -109), 4, Color("#fff1b8"))
+    draw_circle(p + Vector2(-9, -94), 4.0, Color("#49343a"))
     draw_circle(p + Vector2(9, -94), 3.5, Color("#49343a"))
     draw_arc(p + Vector2(0, -85), 7, 0.2, PI - 0.2, 12, Color("#c96d75"), 2.5)
     draw_circle(p + Vector2(-19, -84), 5, Color("#ee9996"))
