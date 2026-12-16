@@ -8,7 +8,8 @@ Prototipo de ciudad 3D para Android hecho con Godot 4.
 - Controles táctiles en pantalla.
 - Peatones y tráfico de demostración.
 - Ciclo básico de día y noche y luces de calle.
-- Primer automóvil conducible: acercarse, pulsar **ENTRAR / SALIR**, conducir con los controles direccionales y volver a bajar.
+- Primer automóvil conducible: acercarse, pulsar **ENTRAR / SALIR**, conducir con los controles direccionales, frenar con **SALTAR** y volver a bajar.
+- Luces traseras de freno que se iluminan al frenar.
 
 ## Controles
 - WASD o flechas: caminar / conducir.
