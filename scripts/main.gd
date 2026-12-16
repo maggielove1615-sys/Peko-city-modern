@@ -6,15 +6,16 @@ const TRAFFIC_CAR_SCRIPT = preload("res://scripts/traffic_car.gd")
 const DRIVABLE_VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
 
 var street_lights: Array[OmniLight3D] = []
+var signal_lights: Array[OmniLight3D] = []
 var lights_on := true
 var is_night := false
 var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
-var signal_lights: Array[OmniLight3D] = []
 var signal_timer := 0.0
 var signal_is_green := true
 
 func _ready() -> void:
+    randomize()
     _make_environment()
     _make_city()
     _make_player()
@@ -24,120 +25,257 @@ func _ready() -> void:
     _make_drivable_vehicle()
     _make_mobile_controls()
 
-func _material(color: Color, roughness := 0.85) -> StandardMaterial3D:
+func _material(color: Color, roughness := 0.85, metallic := 0.0, emission := Color.BLACK) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
     material.albedo_color = color
     material.roughness = roughness
+    material.metallic = metallic
+    if emission != Color.BLACK:
+        material.emission_enabled = true
+        material.emission = emission
+        material.emission_energy_multiplier = 1.4
     return material
 
 func _box(parent: Node3D, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
-    var mesh_instance := MeshInstance3D.new()
+    var instance := MeshInstance3D.new()
     var mesh := BoxMesh.new()
     mesh.size = size
-    mesh_instance.mesh = mesh
-    mesh_instance.position = position
-    mesh_instance.material_override = material
-    parent.add_child(mesh_instance)
-    return mesh_instance
+    instance.mesh = mesh
+    instance.position = position
+    instance.material_override = material
+    parent.add_child(instance)
+    return instance
+
+func _solid_box(parent: Node3D, size: Vector3, position: Vector3, material: Material, collision_size := Vector3.ZERO) -> MeshInstance3D:
+    var instance := _box(parent, size, position, material)
+    var body := StaticBody3D.new()
+    body.position = position
+    var shape_node := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = collision_size if collision_size != Vector3.ZERO else size
+    shape_node.shape = shape
+    body.add_child(shape_node)
+    parent.add_child(body)
+    return instance
 
 func _make_environment() -> void:
-    var world := WorldEnvironment.new()
-    world_environment = world
+    world_environment = WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
-    environment.sky = Sky.new()
-    environment.sky.sky_material = ProceduralSkyMaterial.new()
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.10, 0.28, 0.48)
+    sky_material.sky_horizon_color = Color(0.62, 0.76, 0.88)
+    sky_material.ground_bottom_color = Color(0.12, 0.15, 0.18)
+    sky_material.ground_horizon_color = Color(0.48, 0.56, 0.62)
+    sky.sky_material = sky_material
+    environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.55, 0.62, 0.75)
-    environment.ambient_light_energy = 0.7
-    world.environment = environment
-    add_child(world)
+    environment.ambient_light_color = Color(0.58, 0.66, 0.78)
+    environment.ambient_light_energy = 0.8
+    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    world_environment.environment = environment
+    add_child(world_environment)
 
     sun_light = DirectionalLight3D.new()
     sun_light.rotation_degrees = Vector3(-48, -30, 0)
-    sun_light.light_energy = 1.1
+    sun_light.light_energy = 1.15
+    sun_light.shadow_enabled = true
     add_child(sun_light)
 
 func _make_city() -> void:
-    var ground_mat := _material(Color(0.16, 0.19, 0.20))
-    var road_mat := _material(Color(0.075, 0.085, 0.095))
-    var sidewalk_mat := _material(Color(0.48, 0.49, 0.48))
-    var line_mat := _material(Color(0.95, 0.83, 0.36))
-    _box(self, Vector3(100, 0.5, 100), Vector3(0, -0.35, 0), ground_mat)
-    _box(self, Vector3(18, 0.12, 100), Vector3(0, -0.04, 0), road_mat)
-    _box(self, Vector3(100, 0.12, 18), Vector3(0, -0.03, 0), road_mat)
-    _box(self, Vector3(0.22, 0.02, 100), Vector3(0, 0.03, 0), line_mat)
-    _box(self, Vector3(100, 0.02, 0.22), Vector3(0, 0.04, 0), line_mat)
-    _box(self, Vector3(4, 0.25, 100), Vector3(-11, 0.02, 0), sidewalk_mat)
-    _box(self, Vector3(4, 0.25, 100), Vector3(11, 0.02, 0), sidewalk_mat)
-    _box(self, Vector3(100, 0.25, 4), Vector3(0, 0.02, -11), sidewalk_mat)
-    _box(self, Vector3(100, 0.25, 4), Vector3(0, 0.02, 11), sidewalk_mat)
+    var ground_mat := _material(Color(0.20, 0.24, 0.23))
+    var road_mat := _material(Color(0.055, 0.065, 0.078))
+    var sidewalk_mat := _material(Color(0.55, 0.57, 0.56))
+    var curb_mat := _material(Color(0.72, 0.73, 0.70))
+    var line_mat := _material(Color(0.96, 0.82, 0.36), 0.55, 0.0, Color(0.45, 0.30, 0.04))
+    var white_mat := _material(Color(0.92, 0.93, 0.90))
+    # Critical: the ground now has a real physics collider. The old build had only a visible mesh.
+    _solid_box(self, Vector3(160, 1.0, 160), Vector3(0, -0.55, 0), ground_mat)
 
-    var building_colors := [Color(0.36,0.48,0.58), Color(0.62,0.65,0.68), Color(0.45,0.53,0.58), Color(0.72,0.65,0.53)]
-    var index := 0
-    for x in [-28.0, -20.0, 20.0, 28.0]:
-        for z in [-28.0, -20.0, 20.0, 28.0]:
-            var height := 7.0 + float((index * 7) % 17)
-            var building := _box(self, Vector3(6.0, height, 6.0), Vector3(x, height / 2.0, z), _material(building_colors[index % building_colors.size()]))
-            building.name = "Building_%02d" % index
-            _box(self, Vector3(6.15, 0.35, 6.15), Vector3(x, height + 0.15, z), _material(Color(0.12,0.16,0.2)))
-            var windows_mat := _material(Color(0.25, 0.72, 0.88), 0.3)
-            for floor_index in range(1, int(height / 2.5)):
-                _box(self, Vector3(0.12, 0.85, 3.8), Vector3(x + 3.06, floor_index * 2.5, z), windows_mat)
-            index += 1
+    # Main crossroad and sidewalks.
+    _box(self, Vector3(18, 0.08, 160), Vector3(0, -0.015, 0), road_mat)
+    _box(self, Vector3(160, 0.08, 18), Vector3(0, -0.005, 0), road_mat)
+    _box(self, Vector3(0.18, 0.025, 160), Vector3(0, 0.04, 0), line_mat)
+    _box(self, Vector3(160, 0.025, 0.18), Vector3(0, 0.05, 0), line_mat)
+    for side in [-1.0, 1.0]:
+        _box(self, Vector3(3.5, 0.28, 160), Vector3(side * 10.8, 0.12, 0), sidewalk_mat)
+        _box(self, Vector3(160, 0.28, 3.5), Vector3(0, 0.12, side * 10.8), sidewalk_mat)
+        _box(self, Vector3(0.28, 0.32, 160), Vector3(side * 9.0, 0.12, 0), curb_mat)
+        _box(self, Vector3(160, 0.32, 0.28), Vector3(0, 0.12, side * 9.0), curb_mat)
 
-    for x in [-15.0, 15.0]:
-        for z in [-15.0, 15.0]:
-            var lamp := OmniLight3D.new()
-            lamp.position = Vector3(x, 4.2, z)
-            lamp.omni_range = 12.0
-            lamp.light_energy = 1.5
-            lamp.light_color = Color(1.0, 0.82, 0.58)
-            add_child(lamp)
-            street_lights.append(lamp)
-            _box(self, Vector3(0.18, 4.2, 0.18), Vector3(x, 2.1, z), _material(Color(0.12,0.13,0.15)))
+    # Crosswalks at all four approaches.
+    for side in [-1.0, 1.0]:
+        for stripe in range(7):
+            var offset := -4.5 + float(stripe) * 1.5
+            _box(self, Vector3(0.85, 0.035, 5.0), Vector3(offset, 0.055, side * 11.8), white_mat)
+            _box(self, Vector3(5.0, 0.035, 0.85), Vector3(side * 11.8, 0.06, offset), white_mat)
+
+    # A larger, varied downtown block with solid buildings and detailed façades.
+    var palette := [
+        Color(0.22, 0.36, 0.48), Color(0.43, 0.48, 0.53),
+        Color(0.58, 0.57, 0.51), Color(0.28, 0.43, 0.43),
+        Color(0.48, 0.38, 0.34), Color(0.35, 0.39, 0.52)
+    ]
+    var positions := [-59.0, -39.0, 39.0, 59.0]
+    var building_index := 0
+    for x in positions:
+        for z in positions:
+            var width := 12.0 if int(building_index) % 3 == 0 else 13.5
+            var depth := 12.0 if int(building_index) % 2 == 0 else 13.5
+            var floors := 4 + (building_index * 3 % 7)
+            var height := float(floors) * 3.4
+            _make_building(Vector3(x, 0, z), Vector2(width, depth), height, palette[building_index % palette.size()], building_index)
+            building_index += 1
+
+    _make_park()
+    _make_street_furniture()
+    _make_lamp(Vector3(-15, 0, -15))
+    _make_lamp(Vector3(15, 0, -15))
+    _make_lamp(Vector3(-15, 0, 15))
+    _make_lamp(Vector3(15, 0, 15))
+
+func _make_building(center: Vector3, footprint: Vector2, height: float, wall_color: Color, index: int) -> void:
+    var wall := _material(wall_color)
+    var trim := _material(Color(0.075, 0.095, 0.12), 0.65, 0.25)
+    var glass := _material(Color(0.10, 0.32, 0.43), 0.22, 0.35, Color(0.04, 0.13, 0.18))
+    var lit_glass := _material(Color(0.95, 0.72, 0.34), 0.3, 0.05, Color(0.7, 0.38, 0.08))
+    var door_mat := _material(Color(0.12, 0.18, 0.21), 0.35, 0.4)
+    var body_size := Vector3(footprint.x, height, footprint.y)
+    _solid_box(self, body_size, center + Vector3(0, height * 0.5, 0), wall)
+    _box(self, Vector3(footprint.x + 0.45, 0.35, footprint.y + 0.45), center + Vector3(0, height + 0.16, 0), trim)
+    # Strong vertical corner trim gives the towers a finished silhouette.
+    for sx in [-1.0, 1.0]:
+        for sz in [-1.0, 1.0]:
+            _box(self, Vector3(0.16, height, 0.16), center + Vector3(sx * (footprint.x * 0.5 - 0.1), height * 0.5, sz * (footprint.y * 0.5 - 0.1)), trim)
+
+    var floors := int(height / 3.2)
+    for floor_index in range(floors):
+        var y := 1.9 + float(floor_index) * 3.2
+        for column in range(3):
+            var wx := -footprint.x * 0.31 + float(column) * footprint.x * 0.31
+            var window_material: Material = lit_glass if (index + floor_index + column) % 4 == 0 else glass
+            _box(self, Vector3(1.75, 1.45, 0.10), center + Vector3(wx, y, -footprint.y * 0.5 - 0.06), window_material)
+            _box(self, Vector3(1.75, 1.45, 0.10), center + Vector3(wx, y, footprint.y * 0.5 + 0.06), window_material)
+            _box(self, Vector3(0.10, 1.45, 1.75), center + Vector3(-footprint.x * 0.5 - 0.06, y, wx), window_material)
+            _box(self, Vector3(0.10, 1.45, 1.75), center + Vector3(footprint.x * 0.5 + 0.06, y, wx), window_material)
+        _box(self, Vector3(footprint.x, 0.12, 0.16), center + Vector3(0, y - 0.88, -footprint.y * 0.5 - 0.12), trim)
+
+    # A visible entrance, canopy, and shopfront at street level.
+    _box(self, Vector3(2.2, 2.55, 0.18), center + Vector3(0, 1.3, -footprint.y * 0.5 - 0.12), door_mat)
+    _box(self, Vector3(4.8, 0.24, 1.15), center + Vector3(0, 3.0, -footprint.y * 0.5 - 0.58), trim)
+    _box(self, Vector3(3.4, 0.32, 0.12), center + Vector3(0, 3.48, -footprint.y * 0.5 - 0.18), lit_glass)
+
+    # Roof equipment and water tank.
+    _box(self, Vector3(2.4, 1.0, 2.4), center + Vector3(footprint.x * 0.22, height + 0.78, footprint.y * 0.18), trim)
+    _box(self, Vector3(1.5, 1.4, 1.5), center + Vector3(-footprint.x * 0.22, height + 1.0, -footprint.y * 0.18), _material(Color(0.32, 0.39, 0.43), 0.6, 0.25))
+
+func _make_park() -> void:
+    var grass := _material(Color(0.12, 0.34, 0.20))
+    var path := _material(Color(0.67, 0.64, 0.55))
+    _box(self, Vector3(25, 0.12, 25), Vector3(24, 0.10, 24), grass)
+    _box(self, Vector3(3.0, 0.16, 25), Vector3(24, 0.18, 24), path)
+    _box(self, Vector3(25, 0.16, 3.0), Vector3(24, 0.19, 24), path)
+    for p in [Vector3(16, 0, 16), Vector3(32, 0, 16), Vector3(16, 0, 32), Vector3(32, 0, 32)]:
+        _make_tree(p)
+
+func _make_tree(p: Vector3) -> void:
+    var trunk := MeshInstance3D.new()
+    var trunk_mesh := CylinderMesh.new()
+    trunk_mesh.top_radius = 0.22
+    trunk_mesh.bottom_radius = 0.32
+    trunk_mesh.height = 2.0
+    trunk.mesh = trunk_mesh
+    trunk.position = p + Vector3(0, 1.0, 0)
+    trunk.material_override = _material(Color(0.28, 0.16, 0.09))
+    add_child(trunk)
+    var crown := MeshInstance3D.new()
+    var crown_mesh := SphereMesh.new()
+    crown_mesh.radius = 1.45
+    crown_mesh.height = 2.6
+    crown.mesh = crown_mesh
+    crown.position = p + Vector3(0, 2.7, 0)
+    crown.material_override = _material(Color(0.12, 0.38, 0.20))
+    add_child(crown)
+
+func _make_street_furniture() -> void:
+    var metal := _material(Color(0.10, 0.13, 0.16), 0.45, 0.55)
+    var wood := _material(Color(0.40, 0.22, 0.12))
+    for p in [Vector3(-13, 0, -4), Vector3(13, 0, 4), Vector3(-4, 0, 13), Vector3(4, 0, -13)]:
+        _box(self, Vector3(2.2, 0.16, 0.65), p + Vector3(0, 0.65, 0), wood)
+        for side in [-0.75, 0.75]:
+            _box(self, Vector3(0.14, 0.65, 0.14), p + Vector3(side, 0.32, 0), metal)
+
+func _make_lamp(p: Vector3) -> void:
+    var pole_mat := _material(Color(0.10, 0.12, 0.14), 0.4, 0.65)
+    _box(self, Vector3(0.18, 5.2, 0.18), p + Vector3(0, 2.6, 0), pole_mat)
+    _box(self, Vector3(1.3, 0.16, 0.18), p + Vector3(0.55, 5.0, 0), pole_mat)
+    var lamp := OmniLight3D.new()
+    lamp.position = p + Vector3(1.05, 4.8, 0)
+    lamp.omni_range = 15.0
+    lamp.light_energy = 1.8
+    lamp.light_color = Color(1.0, 0.78, 0.48)
+    lamp.visible = false
+    add_child(lamp)
+    street_lights.append(lamp)
+    var bulb := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.22
+    sphere.height = 0.35
+    bulb.mesh = sphere
+    bulb.position = lamp.position
+    bulb.material_override = _material(Color(1.0, 0.83, 0.55), 0.2, 0.0, Color(1.0, 0.58, 0.18))
+    add_child(bulb)
 
 func _make_player() -> void:
     var player := CharacterBody3D.new()
     player.name = "Player"
-    player.position = Vector3(0, 1.2, 5)
+    player.position = Vector3(0, 1.1, 13.5)
     player.set_script(PLAYER_SCRIPT)
     add_child(player)
 
 func _make_drivable_vehicle() -> void:
     var car := CharacterBody3D.new()
     car.name = "PlayerCar"
-    car.position = Vector3(0, 0.15, -7)
+    car.position = Vector3(0, 0.15, -5.5)
     car.set_script(DRIVABLE_VEHICLE_SCRIPT)
     add_child(car)
 
 func _make_pedestrians() -> void:
-    for i in range(5):
+    for i in range(10):
         var npc := CharacterBody3D.new()
         npc.name = "Pedestrian_%d" % i
-        npc.position = Vector3(-8.0 + i * 4.0, 0.9, -5.0 - (i % 2) * 3.0)
+        var side := -1.0 if i % 2 == 0 else 1.0
+        npc.position = Vector3(-7.5 + float(i) * 1.6, 0.95, side * (12.5 + float(i % 3) * 2.0))
         npc.set_script(NPC_SCRIPT)
         add_child(npc)
 
 func _make_traffic() -> void:
-    for i in range(3):
+    for i in range(5):
         var car := Node3D.new()
         car.name = "TrafficCar_%d" % i
         car.set_script(TRAFFIC_CAR_SCRIPT)
-        car.set("start_x", -42.0 - i * 25.0)
-        car.set("end_x", 42.0)
-        car.set("lane_z", -3.0)
-        car.set("speed", 3.5 + i * 0.7)
+        car.set("start_x", -72.0 - float(i) * 12.0)
+        car.set("end_x", 72.0)
+        car.set("lane_z", -3.0 if i % 2 == 0 else 3.0)
+        car.set("speed", 5.0 + float(i % 3) * 1.2)
         add_child(car)
 
 func _make_traffic_signals() -> void:
     for offset in [Vector3(9.0, 3.0, -9.0), Vector3(-9.0, 3.0, 9.0)]:
-        _box(self, Vector3(0.16, 5.5, 0.16), offset + Vector3(0, -1.0, 0), _material(Color(0.12,0.13,0.15)))
+        _box(self, Vector3(0.18, 5.5, 0.18), offset + Vector3(0, -1.0, 0), _material(Color(0.10, 0.12, 0.14)))
+        var housing := MeshInstance3D.new()
+        var housing_mesh := BoxMesh.new()
+        housing_mesh.size = Vector3(0.7, 1.8, 0.55)
+        housing.mesh = housing_mesh
+        housing.position = offset
+        housing.material_override = _material(Color(0.035, 0.04, 0.045))
+        add_child(housing)
         var signal_lamp := OmniLight3D.new()
-        signal_lamp.position = offset
+        signal_lamp.position = offset + Vector3(0, 0.35, -0.35)
         signal_lamp.omni_range = 5.0
-        signal_lamp.light_color = Color(1.0, 0.05, 0.03)
-        signal_lamp.light_energy = 1.5
+        signal_lamp.light_energy = 1.4
+        signal_lamp.light_color = Color(0.1, 1.0, 0.15)
         add_child(signal_lamp)
         signal_lights.append(signal_lamp)
 
@@ -151,9 +289,9 @@ func _process(delta: float) -> void:
 
 func _toggle_day_night(button: Button) -> void:
     is_night = not is_night
-    sun_light.light_energy = 0.12 if is_night else 1.1
-    world_environment.environment.ambient_light_energy = 0.22 if is_night else 0.7
-    world_environment.environment.ambient_light_color = Color(0.12, 0.16, 0.25) if is_night else Color(0.55, 0.62, 0.75)
+    sun_light.light_energy = 0.10 if is_night else 1.15
+    world_environment.environment.ambient_light_energy = 0.22 if is_night else 0.8
+    world_environment.environment.ambient_light_color = Color(0.12, 0.16, 0.25) if is_night else Color(0.58, 0.66, 0.78)
     for lamp in street_lights:
         lamp.visible = lights_on and is_night
     button.text = "DÍA" if is_night else "NOCHE"
@@ -173,28 +311,29 @@ func _make_mobile_controls() -> void:
     _add_action_button(panel, "▼", "move_back")
     _add_action_button(panel, "▶", "move_right")
     var right_panel := VBoxContainer.new()
-    right_panel.anchor_left = 0.78
-    right_panel.anchor_top = 0.76
-    right_panel.anchor_right = 0.98
+    right_panel.anchor_left = 0.76
+    right_panel.anchor_top = 0.58
+    right_panel.anchor_right = 0.99
     right_panel.anchor_bottom = 0.98
+    right_panel.add_theme_constant_override("separation", 6)
     layer.add_child(right_panel)
-    _add_action_button(right_panel, "SALTAR", "jump")
+    _add_action_button(right_panel, "SALTAR / FRENO", "jump")
     _add_action_button(right_panel, "ENTRAR / SALIR", "interact")
     var light_button := Button.new()
     light_button.text = "LUCES: ON"
-    light_button.custom_minimum_size = Vector2(140, 52)
+    light_button.custom_minimum_size = Vector2(145, 48)
     light_button.pressed.connect(_toggle_lights.bind(light_button))
     right_panel.add_child(light_button)
     var day_button := Button.new()
     day_button.text = "NOCHE"
-    day_button.custom_minimum_size = Vector2(140, 52)
+    day_button.custom_minimum_size = Vector2(145, 48)
     day_button.pressed.connect(_toggle_day_night.bind(day_button))
     right_panel.add_child(day_button)
 
 func _add_action_button(parent: Control, caption: String, action: String) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(62, 62)
+    button.custom_minimum_size = Vector2(62, 58)
     button.button_down.connect(func(): Input.action_press(action))
     button.button_up.connect(func(): Input.action_release(action))
     parent.add_child(button)
