@@ -3,7 +3,7 @@ extends Node2D
 # Peko World: original 2D social-play prototype.
 # All characters and scenery are drawn from original shapes; no Avatar World assets are used.
 
-const WORLD_WIDTH := 1800.0
+const WORLD_WIDTH := 2400.0
 const FLOOR_Y := 570.0
 const WALK_SPEED := 300.0
 
@@ -117,12 +117,12 @@ func _interact() -> void:
     elif player_x < 690.0:
         fridge_open = not fridge_open
         _say("¡A buscar algo rico en la nevera! 🍓" if fridge_open else "Nevera cerrada.")
-    elif player_x < 1080.0:
-        _change_outfit()
     elif player_x < 1450.0:
-        _say("¡Tu dormitorio! Puedes decorar tu espacio 🧸")
+        _change_outfit()
+    elif player_x < 1800.0:
+        _say("¡Tu dormitorio! Pronto podrás decorar cada rincón 🧸")
     else:
-        _say("¡Saliste al jardincito! 🌷")
+        _say("¡Hora de jugar en el jardín! 🌷 Busca las flores y el estanque.")
 
 func _say(message: String) -> void:
     room_message = message
@@ -134,7 +134,7 @@ func _draw() -> void:
     # Warm pastel room backdrop.
     draw_rect(Rect2(Vector2(0, 0), Vector2(1800, 570)), Color("#fff0e8"))
     draw_rect(Rect2(Vector2(0, 0), Vector2(1800, 420)), Color("#fff8f2"))
-    for x in [0.0, 600.0, 1200.0]:
+    for x in [0.0, 600.0, 1200.0, 1800.0]:
         draw_rect(Rect2(Vector2(x + 18, 35), Vector2(564, 350)), Color("#f9dfe5"))
         draw_rect(Rect2(Vector2(x + 35, 52), Vector2(530, 316)), Color("#fff5f1"))
     draw_set_transform(Vector2(-camera_x, 0))
@@ -144,7 +144,7 @@ func _draw() -> void:
     _draw_bedroom()
     _draw_garden()
     # Room separators and floorboards.
-    for x in [600.0, 1200.0]:
+    for x in [600.0, 1200.0, 1800.0]:
         draw_rect(Rect2(Vector2(x - 8, 0), Vector2(16, 570)), Color("#d99e8c"))
     draw_rect(Rect2(Vector2(0, 570), Vector2(1800, 150)), Color("#dca77e"))
     for x in range(0, 1800, 55):
@@ -162,6 +162,7 @@ func _draw() -> void:
     draw_string(ThemeDB.fallback_font, Vector2(35, 555), "SALA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9b6874"))
     draw_string(ThemeDB.fallback_font, Vector2(660, 555), "COCINA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9b6874"))
     draw_string(ThemeDB.fallback_font, Vector2(1260, 555), "DORMITORIO", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9b6874"))
+    draw_string(ThemeDB.fallback_font, Vector2(1840, 545), "JARDÍN", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#477f61"))
 
 func _draw_room_one() -> void:
     # Window, curtains and sofa.
@@ -216,7 +217,50 @@ func _draw_bedroom() -> void:
     _draw_plant(Vector2(1740, 515))
 
 func _draw_garden() -> void:
-    draw_rect(Rect2(1800, 0, 1, 1), Color.TRANSPARENT)
+    # A sunny outdoor garden with its own play area beyond the house.
+    draw_rect(Rect2(1800, 0, 600, 720), Color("#bce8f4"))
+    for cloud_x in [1900.0, 2180.0, 2350.0]:
+        draw_circle(Vector2(cloud_x, 105), 25, Color("#ffffff"))
+        draw_circle(Vector2(cloud_x + 28, 92), 32, Color("#ffffff"))
+        draw_circle(Vector2(cloud_x + 58, 108), 23, Color("#ffffff"))
+    draw_rect(Rect2(1800, 365, 600, 355), Color("#a9d98e"))
+    draw_rect(Rect2(1800, 430, 600, 290), Color("#8fc978"))
+    draw_polygon(PackedVector2Array([
+        Vector2(1990, 720), Vector2(2080, 720), Vector2(2210, 430),
+        Vector2(2140, 430)
+    ]), Color("#e8d5ad"))
+    for i in range(7):
+        var px := 2025.0 + i * 25.0
+        draw_ellipse(Rect2(Vector2(px, 610 - i * 25), Vector2(42, 20)), Color("#f5e6c7"))
+    for fx in range(1810, 2390, 42):
+        draw_rect(Rect2(fx, 300, 9, 120), Color("#fff4df"))
+        draw_polygon(PackedVector2Array([Vector2(fx - 2, 302), Vector2(fx + 4, 282), Vector2(fx + 11, 302)]), Color("#fff4df"))
+    draw_rect(Rect2(1800, 405, 600, 13), Color("#d7a77e"))
+    draw_rect(Rect2(2280, 245, 34, 190), Color("#9a684b"))
+    draw_circle(Vector2(2295, 220), 88, Color("#78bd7d"))
+    draw_circle(Vector2(2235, 250), 58, Color("#8dce86"))
+    draw_circle(Vector2(2350, 260), 60, Color("#69b575"))
+    for blossom in [Vector2(2250, 195), Vector2(2320, 180), Vector2(2350, 235), Vector2(2280, 255)]:
+        draw_circle(blossom, 9, Color("#ffd7e7"))
+    draw_ellipse(Rect2(Vector2(1840, 455), Vector2(150, 76)), Color("#6fc6dc"))
+    draw_ellipse(Rect2(Vector2(1852, 464), Vector2(126, 54)), Color("#a7e5e8"))
+    draw_circle(Vector2(1890, 485), 12, Color("#79bd7a"))
+    draw_circle(Vector2(1940, 500), 10, Color("#79bd7a"))
+    draw_circle(Vector2(1980, 475), 8, Color("#79bd7a"))
+    for i in range(8):
+        var fx := 2040.0 + i * 43.0
+        draw_line(Vector2(fx, 490), Vector2(fx, 455), Color("#559e61"), 4.0)
+        draw_circle(Vector2(fx, 450), 10, [Color("#ff8fb5"), Color("#ffe08a"), Color("#b79ae8")][i % 3])
+        draw_circle(Vector2(fx, 450), 3, Color("#fff4c2"))
+    draw_rect(Rect2(2085, 315, 118, 105), Color("#f8d6b6"), true)
+    draw_polygon(PackedVector2Array([Vector2(2070, 320), Vector2(2144, 250), Vector2(2218, 320)]), Color("#e98e9b"))
+    draw_rect(Rect2(2125, 365, 38, 55), Color("#a7d7e8"), true)
+    draw_rect(Rect2(2129, 365, 30, 55), Color("#d6f1f2"), true)
+    draw_rect(Rect2(2180, 455, 110, 12), Color("#bd805f"), true)
+    draw_rect(Rect2(2192, 467, 12, 42), Color("#95674f"))
+    draw_rect(Rect2(2260, 467, 12, 42), Color("#95674f"))
+    _draw_plant(Vector2(2050, 520))
+    _draw_plant(Vector2(2370, 510))
 
 func _draw_plant(p: Vector2) -> void:
     draw_rect(Rect2(p.x - 15, p.y - 5, 30, 32), Color("#d88c70"), true)
