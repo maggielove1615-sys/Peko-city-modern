@@ -142,7 +142,8 @@ func _make_building(center: Vector3, footprint: Vector2, height: float, wall_col
     var lit_glass := _material(Color(0.95, 0.72, 0.34), 0.3, 0.05, Color(0.7, 0.38, 0.08))
     var door_mat := _material(Color(0.12, 0.18, 0.21), 0.35, 0.4)
     var body_size := Vector3(footprint.x, height, footprint.y)
-    _solid_box(self, body_size, center + Vector3(0, height * 0.5, 0), wall)
+    var building_mesh := _solid_box(self, body_size, center + Vector3(0, height * 0.5, 0), wall)
+    building_mesh.name = "Building_%02d" % index
     _box(self, Vector3(footprint.x + 0.45, 0.35, footprint.y + 0.45), center + Vector3(0, height + 0.16, 0), trim)
     # Strong vertical corner trim gives the towers a finished silhouette.
     for sx in [-1.0, 1.0]:
