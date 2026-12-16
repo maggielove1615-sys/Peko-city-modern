@@ -234,7 +234,7 @@ func _draw_garden() -> void:
         draw_ellipse(Rect2(Vector2(px, 610 - i * 25), Vector2(42, 20)), Color("#f5e6c7"))
     for fx in range(1810, 2390, 42):
         draw_rect(Rect2(fx, 300, 9, 120), Color("#fff4df"))
-        draw_polygon(PackedVector2Array([Vector2(fx - 2, 302), Vector2(fx + 4, 282), Vector2(fx + 11, 302)]), Color("#fff4df"))
+        draw_colored_polygon(PackedVector2Array([Vector2(fx - 2, 302), Vector2(fx + 4, 282), Vector2(fx + 11, 302)]), Color("#fff4df"))
     draw_rect(Rect2(1800, 405, 600, 13), Color("#d7a77e"))
     draw_rect(Rect2(2280, 245, 34, 190), Color("#9a684b"))
     draw_circle(Vector2(2295, 220), 88, Color("#78bd7d"))
@@ -242,8 +242,8 @@ func _draw_garden() -> void:
     draw_circle(Vector2(2350, 260), 60, Color("#69b575"))
     for blossom in [Vector2(2250, 195), Vector2(2320, 180), Vector2(2350, 235), Vector2(2280, 255)]:
         draw_circle(blossom, 9, Color("#ffd7e7"))
-    draw_ellipse(Rect2(Vector2(1840, 455), Vector2(150, 76)), Color("#6fc6dc"))
-    draw_ellipse(Rect2(Vector2(1852, 464), Vector2(126, 54)), Color("#a7e5e8"))
+    _draw_oval(Vector2(1915, 493), 75, 38, Color("#6fc6dc"))
+    _draw_oval(Vector2(1915, 491), 63, 27, Color("#a7e5e8"))
     draw_circle(Vector2(1890, 485), 12, Color("#79bd7a"))
     draw_circle(Vector2(1940, 500), 10, Color("#79bd7a"))
     draw_circle(Vector2(1980, 475), 8, Color("#79bd7a"))
@@ -253,7 +253,7 @@ func _draw_garden() -> void:
         draw_circle(Vector2(fx, 450), 10, [Color("#ff8fb5"), Color("#ffe08a"), Color("#b79ae8")][i % 3])
         draw_circle(Vector2(fx, 450), 3, Color("#fff4c2"))
     draw_rect(Rect2(2085, 315, 118, 105), Color("#f8d6b6"), true)
-    draw_polygon(PackedVector2Array([Vector2(2070, 320), Vector2(2144, 250), Vector2(2218, 320)]), Color("#e98e9b"))
+    draw_colored_polygon(PackedVector2Array([Vector2(2070, 320), Vector2(2144, 250), Vector2(2218, 320)]), Color("#e98e9b"))
     draw_rect(Rect2(2125, 365, 38, 55), Color("#a7d7e8"), true)
     draw_rect(Rect2(2129, 365, 30, 55), Color("#d6f1f2"), true)
     draw_rect(Rect2(2180, 455, 110, 12), Color("#bd805f"), true)
@@ -261,6 +261,13 @@ func _draw_garden() -> void:
     draw_rect(Rect2(2260, 467, 12, 42), Color("#95674f"))
     _draw_plant(Vector2(2050, 520))
     _draw_plant(Vector2(2370, 510))
+
+func _draw_oval(center: Vector2, radius_x: float, radius_y: float, color: Color) -> void:
+    var points := PackedVector2Array()
+    for i in range(32):
+        var angle := TAU * float(i) / 32.0
+        points.append(center + Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
+    draw_colored_polygon(points, color)
 
 func _draw_plant(p: Vector2) -> void:
     draw_rect(Rect2(p.x - 15, p.y - 5, 30, 32), Color("#d88c70"), true)
