@@ -35,6 +35,16 @@ jobs:
           unzip -q templates.tpz -d templates-unpacked
           cp -a templates-unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
 
+      - name: Configure Godot Android SDK paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
       - name: Import project
         run: godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path . --quit
 
