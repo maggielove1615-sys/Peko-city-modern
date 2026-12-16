@@ -10,9 +10,11 @@ Peko World is an original 2D cozy social-play game in development for Android, b
 - Day/night toggle with moonlight and stars visible through the windows and in the garden.
 - Interactive sofa, refrigerator, wardrobe and garden cat; the cat reacts with floating hearts when petted.
 - Touch controls for movement, jumping and interaction.
+- Drag-and-drop potted plants to rearrange the home and garden.
+- Automatic save data for outfit, hairstyle, accessories, day/night and decoration positions.
 
 ## Controls
-- Touch: left/right, jump, use, clothes, hairstyle, accessory and day/night.
+- Touch: left/right, jump, use, clothes, hairstyle, accessory and day/night. Drag a potted plant to move it.
 - Keyboard for desktop testing: A/D or arrow keys to walk; use the on-screen buttons for other actions.
 
 ## Build
