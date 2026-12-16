@@ -4,6 +4,7 @@ var drive_speed := 0.0
 var max_speed := 18.0
 var acceleration := 12.0
 var camera: Camera3D
+var brake_lights: Array[OmniLight3D] = []
 
 func _ready() -> void:
     add_to_group("drivable_vehicles")
@@ -47,6 +48,14 @@ func _ready() -> void:
     collision.shape = shape
     collision.position.y = 0.75
     add_child(collision)
+    for side in [-1.0, 1.0]:
+        var brake_lamp := OmniLight3D.new()
+        brake_lamp.position = Vector3(side * 0.65, 0.8, 1.95)
+        brake_lamp.light_color = Color(1.0, 0.02, 0.01)
+        brake_lamp.omni_range = 3.0
+        brake_lamp.light_energy = 0.15
+        add_child(brake_lamp)
+        brake_lights.append(brake_lamp)
     camera = Camera3D.new()
     camera.position = Vector3(0, 4.8, 8.5)
     camera.current = false
@@ -62,10 +71,15 @@ func _physics_process(delta: float) -> void:
         return
     var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
     var steering := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-    if abs(throttle) > 0.05:
+    var braking := Input.get_action_strength("jump") > 0.1
+    if braking:
+        drive_speed = move_toward(drive_speed, 0.0, acceleration * 2.5 * delta)
+    elif abs(throttle) > 0.05:
         drive_speed = move_toward(drive_speed, throttle * max_speed, acceleration * delta)
     else:
         drive_speed = move_toward(drive_speed, 0.0, acceleration * 0.7 * delta)
+    for lamp in brake_lights:
+        lamp.light_energy = 2.0 if braking else 0.15
     if abs(drive_speed) > 0.15:
         rotation.y -= steering * 1.45 * delta * sign(drive_speed)
     var forward := -global_transform.basis.z
