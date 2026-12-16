@@ -51,6 +51,10 @@ func _box(size: Vector3, pos: Vector3, material: Material) -> MeshInstance3D:
     return instance
 
 func _process(delta: float) -> void:
+    var controller := get_tree().current_scene
+    if controller and controller.has_method("is_traffic_green") and not controller.call("is_traffic_green"):
+        if (direction > 0.0 and position.x >= -13.0 and position.x < 0.0) or (direction < 0.0 and position.x <= 13.0 and position.x > 0.0):
+            return
     position.x += speed * direction * delta
     if position.x > end_x:
         direction = -1.0
