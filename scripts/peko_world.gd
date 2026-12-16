@@ -130,7 +130,7 @@ func _interact() -> void:
     elif player_x < 1800.0:
         _say("¡Tu dormitorio! Pronto podrás decorar cada rincón 🧸")
     else:
-        _say("¡Hora de jugar en el jardín! 🌷 Busca las flores y el estanque.")
+        _say("¡Michi quiere mimos! 🐱 Toca USAR para saludarlo.")
 
 func _say(message: String) -> void:
     room_message = message
@@ -269,7 +269,23 @@ func _draw_garden() -> void:
     draw_rect(Rect2(2260, 467, 12, 42), Color("#95674f"))
     _draw_plant(Vector2(2050, 520))
     _draw_plant(Vector2(2370, 510))
+    _draw_garden_cat(Vector2(2180, 530))
 
+func _draw_garden_cat(p: Vector2) -> void:
+    # A tiny original garden companion.
+    draw_arc(p + Vector2(22, -24), 28, PI * 1.15, TAU * 1.85, 20, Color("#c98b78"), 7.0)
+    _draw_oval(p + Vector2(1, -20), 26, 17, Color("#e8b99b"))
+    draw_circle(p + Vector2(0, -54), 24, Color("#f0c7a8"))
+    draw_colored_polygon(PackedVector2Array([p + Vector2(-20, -68), p + Vector2(-17, -91), p + Vector2(-2, -75)]), Color("#f0c7a8"))
+    draw_colored_polygon(PackedVector2Array([p + Vector2(2, -75), p + Vector2(18, -91), p + Vector2(21, -67)]), Color("#f0c7a8"))
+    draw_circle(p + Vector2(-8, -55), 3.5, Color("#59434a"))
+    draw_circle(p + Vector2(8, -55), 3.5, Color("#59434a"))
+    draw_circle(p + Vector2(0, -46), 3.5, Color("#d98591"))
+    draw_arc(p + Vector2(0, -44), 7, 0.2, PI - 0.2, 12, Color("#a86e70"), 2.0)
+    draw_circle(p + Vector2(-15, -46), 5, Color("#e99b9c"))
+    draw_circle(p + Vector2(15, -46), 5, Color("#e99b9c"))
+    draw_line(p + Vector2(-12, -8), p + Vector2(-15, 0), Color("#f0c7a8"), 5.0)
+    draw_line(p + Vector2(12, -8), p + Vector2(15, 0), Color("#f0c7a8"), 5.0)
 func _draw_oval(center: Vector2, radius_x: float, radius_y: float, color: Color) -> void:
     var points := PackedVector2Array()
     for i in range(32):
