@@ -13,6 +13,8 @@ var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
 var signal_timer := 0.0
 var signal_is_green := true
+var power_on := true
+var shop_light: OmniLight3D
 
 func _ready() -> void:
     randomize()
@@ -135,6 +137,7 @@ func _make_city() -> void:
     _make_lamp(Vector3(15, 0, -15))
     _make_lamp(Vector3(-15, 0, 15))
     _make_lamp(Vector3(15, 0, 15))
+    _make_power_grid()
 
 func _make_building(center: Vector3, footprint: Vector2, height: float, wall_color: Color, index: int) -> void:
     var wall := _material(wall_color)
@@ -216,6 +219,7 @@ func _make_enterable_shop() -> void:
     interior_light.light_energy = 1.7
     interior_light.light_color = Color(1.0, 0.82, 0.62)
     add_child(interior_light)
+    shop_light = interior_light
 
 func _make_park() -> void:
     var grass := _material(Color(0.12, 0.34, 0.20))
@@ -333,6 +337,7 @@ func _process(delta: float) -> void:
         signal_is_green = not signal_is_green
         for lamp in signal_lights:
             lamp.light_color = Color(0.1, 1.0, 0.15) if signal_is_green else Color(1.0, 0.05, 0.03)
+        lamp.light_energy = 1.4 if power_on else 0.0
 
 func _toggle_day_night(button: Button) -> void:
     is_night = not is_night
@@ -340,7 +345,7 @@ func _toggle_day_night(button: Button) -> void:
     world_environment.environment.ambient_light_energy = 0.22 if is_night else 0.8
     world_environment.environment.ambient_light_color = Color(0.12, 0.16, 0.25) if is_night else Color(0.58, 0.66, 0.78)
     for lamp in street_lights:
-        lamp.visible = lights_on and is_night
+        lamp.visible = power_on and lights_on and is_night
     button.text = "DÍA" if is_night else "NOCHE"
 
 func _make_mobile_controls() -> void:
@@ -366,6 +371,11 @@ func _make_mobile_controls() -> void:
     layer.add_child(right_panel)
     _add_action_button(right_panel, "SALTAR / FRENO", "jump")
     _add_action_button(right_panel, "ENTRAR / SALIR", "interact")
+    var power_button := Button.new()
+    power_button.text = "ENERGÍA: ON"
+    power_button.custom_minimum_size = Vector2(145, 48)
+    power_button.pressed.connect(_toggle_power.bind(power_button))
+    right_panel.add_child(power_button)
     var light_button := Button.new()
     light_button.text = "LUCES: ON"
     light_button.custom_minimum_size = Vector2(145, 48)
@@ -388,5 +398,65 @@ func _add_action_button(parent: Control, caption: String, action: String) -> voi
 func _toggle_lights(button: Button) -> void:
     lights_on = not lights_on
     for lamp in street_lights:
-        lamp.visible = lights_on and is_night
+        lamp.visible = power_on and lights_on and is_night
     button.text = "LUCES: ON" if lights_on else "LUCES: OFF"
+
+func _make_power_grid() -> void:
+    var pole_mat := _material(Color(0.16, 0.19, 0.20), 0.5, 0.55)
+    var wire_mat := _material(Color(0.045, 0.05, 0.055), 0.4, 0.45)
+    var transformer_mat := _material(Color(0.55, 0.59, 0.57), 0.6, 0.2)
+    var pole_points := [Vector3(-24, 0, -24), Vector3(24, 0, -24), Vector3(-24, 0, 24), Vector3(24, 0, 24)]
+    for p in pole_points:
+        var pole := MeshInstance3D.new()
+        var pole_mesh := CylinderMesh.new()
+        pole_mesh.top_radius = 0.12
+        pole_mesh.bottom_radius = 0.22
+        pole_mesh.height = 8.0
+        pole.mesh = pole_mesh
+        pole.position = p + Vector3(0, 4.0, 0)
+        pole.material_override = pole_mat
+        add_child(pole)
+        _box(self, Vector3(2.4, 0.18, 0.22), p + Vector3(0, 7.3, 0), pole_mat)
+        _box(self, Vector3(1.0, 1.15, 0.9), p + Vector3(0, 6.35, 0), transformer_mat)
+        for side in [-1.0, 1.0]:
+            var insulator := MeshInstance3D.new()
+            var insulator_mesh := SphereMesh.new()
+            insulator_mesh.radius = 0.18
+            insulator_mesh.height = 0.3
+            insulator.mesh = insulator_mesh
+            insulator.position = p + Vector3(side * 0.85, 7.55, 0)
+            insulator.material_override = _material(Color(0.18, 0.24, 0.28), 0.3, 0.25)
+            add_child(insulator)
+    _make_power_wire(Vector3(-24, 7.5, -24), Vector3(24, 7.5, -24), wire_mat)
+    _make_power_wire(Vector3(-24, 7.5, 24), Vector3(24, 7.5, 24), wire_mat)
+    _make_power_wire(Vector3(-24, 7.5, -24), Vector3(-24, 7.5, 24), wire_mat)
+    _make_power_wire(Vector3(24, 7.5, -24), Vector3(24, 7.5, 24), wire_mat)
+    # Small fenced substation at the edge of the playable district.
+    _solid_box(self, Vector3(8.0, 2.8, 7.0), Vector3(0, 1.4, -66), _material(Color(0.25, 0.32, 0.35)))
+    _box(self, Vector3(3.0, 1.8, 2.2), Vector3(-1.8, 3.7, -66), transformer_mat)
+    _box(self, Vector3(2.2, 1.4, 2.0), Vector3(1.8, 3.5, -66), transformer_mat)
+
+func _make_power_wire(a: Vector3, b: Vector3, material: Material) -> void:
+    var wire := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(0.07, 0.07, a.distance_to(b))
+    wire.mesh = mesh
+    wire.position = (a + b) * 0.5
+    wire.look_at(b, Vector3.UP)
+    wire.material_override = material
+    add_child(wire)
+
+func is_traffic_green() -> bool:
+    return power_on and signal_is_green
+
+func _toggle_power(button: Button) -> void:
+    power_on = not power_on
+    for lamp in street_lights:
+        lamp.visible = power_on and lights_on and is_night
+    if shop_light:
+        shop_light.visible = power_on
+    for signal_lamp in signal_lights:
+        signal_lamp.light_energy = 1.4 if power_on else 0.0
+        if not power_on:
+            signal_lamp.light_color = Color(0.12, 0.12, 0.12)
+    button.text = "ENERGÍA: ON" if power_on else "ENERGÍA: OFF"
