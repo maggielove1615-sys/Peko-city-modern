@@ -337,7 +337,7 @@ func _process(delta: float) -> void:
         signal_is_green = not signal_is_green
         for lamp in signal_lights:
             lamp.light_color = Color(0.1, 1.0, 0.15) if signal_is_green else Color(1.0, 0.05, 0.03)
-        lamp.light_energy = 1.4 if power_on else 0.0
+            lamp.light_energy = 1.4 if power_on else 0.0
 
 func _toggle_day_night(button: Button) -> void:
     is_night = not is_night
