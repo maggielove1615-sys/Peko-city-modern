@@ -457,6 +457,5 @@ func _toggle_power(button: Button) -> void:
         shop_light.visible = power_on
     for signal_lamp in signal_lights:
         signal_lamp.light_energy = 1.4 if power_on else 0.0
-        if not power_on:
-            signal_lamp.light_color = Color(0.12, 0.12, 0.12)
+        signal_lamp.light_color = (Color(0.1, 1.0, 0.15) if signal_is_green else Color(1.0, 0.05, 0.03)) if power_on else Color(0.12, 0.12, 0.12)
     button.text = "ENERGÍA: ON" if power_on else "ENERGÍA: OFF"
