@@ -128,6 +128,7 @@ func _make_city() -> void:
             _make_building(Vector3(x, 0, z), Vector2(width, depth), height, palette[building_index % palette.size()], building_index)
             building_index += 1
 
+    _make_enterable_shop()
     _make_park()
     _make_street_furniture()
     _make_lamp(Vector3(-15, 0, -15))
@@ -170,6 +171,51 @@ func _make_building(center: Vector3, footprint: Vector2, height: float, wall_col
     # Roof equipment and water tank.
     _box(self, Vector3(2.4, 1.0, 2.4), center + Vector3(footprint.x * 0.22, height + 0.78, footprint.y * 0.18), trim)
     _box(self, Vector3(1.5, 1.4, 1.5), center + Vector3(-footprint.x * 0.22, height + 1.0, -footprint.y * 0.18), _material(Color(0.32, 0.39, 0.43), 0.6, 0.25))
+
+func _make_enterable_shop() -> void:
+    # A first walk-in interior beside the north side of the main avenue.
+    var center := Vector3(0, 0, -35)
+    var wall := _material(Color(0.28, 0.34, 0.39))
+    var floor_mat := _material(Color(0.56, 0.55, 0.49))
+    var dark := _material(Color(0.07, 0.10, 0.13), 0.45, 0.35)
+    var glass := _material(Color(0.12, 0.43, 0.55), 0.18, 0.35)
+    var wood := _material(Color(0.42, 0.24, 0.13))
+    var sign_mat := _material(Color(0.08, 0.32, 0.42), 0.4, 0.2, Color(0.02, 0.12, 0.18))
+
+    _solid_box(self, Vector3(11.6, 0.24, 9.6), center + Vector3(0, 0.12, 0), floor_mat)
+    # Side and rear walls, plus two front sections that leave a real doorway.
+    _solid_box(self, Vector3(0.4, 3.35, 10.0), center + Vector3(-5.8, 1.68, 0), wall)
+    _solid_box(self, Vector3(0.4, 3.35, 10.0), center + Vector3(5.8, 1.68, 0), wall)
+    _solid_box(self, Vector3(12.0, 3.35, 0.4), center + Vector3(0, 1.68, 4.8), wall)
+    _solid_box(self, Vector3(4.65, 3.35, 0.4), center + Vector3(-3.675, 1.68, -4.8), wall)
+    _solid_box(self, Vector3(4.65, 3.35, 0.4), center + Vector3(3.675, 1.68, -4.8), wall)
+    _solid_box(self, Vector3(12.0, 0.28, 10.0), center + Vector3(0, 3.48, 0), dark)
+    _solid_box(self, Vector3(12.0, 5.0, 10.0), center + Vector3(0, 6.12, 0), wall)
+    _box(self, Vector3(12.4, 0.3, 10.4), center + Vector3(0, 8.72, 0), dark)
+
+    # Shopfront glazing, entrance frame and a partly open door.
+    _box(self, Vector3(3.9, 2.3, 0.08), center + Vector3(-3.55, 1.75, -5.03), glass)
+    _box(self, Vector3(3.9, 2.3, 0.08), center + Vector3(3.55, 1.75, -5.03), glass)
+    _box(self, Vector3(0.18, 3.0, 0.2), center + Vector3(-1.35, 1.5, -4.9), dark)
+    _box(self, Vector3(0.18, 3.0, 0.2), center + Vector3(1.35, 1.5, -4.9), dark)
+    _box(self, Vector3(2.9, 0.22, 0.65), center + Vector3(0, 3.2, -5.1), sign_mat)
+    _box(self, Vector3(1.05, 2.65, 0.12), center + Vector3(-0.78, 1.35, -4.58), wood)
+
+    # Interior fixtures make the room readable and usable, not just an empty shell.
+    _box(self, Vector3(3.8, 0.95, 0.85), center + Vector3(0, 0.62, -1.6), wood)
+    _box(self, Vector3(4.2, 0.12, 1.0), center + Vector3(0, 1.15, -1.6), dark)
+    for side in [-1.0, 1.0]:
+        _box(self, Vector3(0.65, 2.0, 2.4), center + Vector3(side * 4.35, 1.15, 0.8), dark)
+        for shelf in range(3):
+            _box(self, Vector3(0.78, 0.12, 2.2), center + Vector3(side * 4.28, 0.65 + float(shelf) * 0.62, 0.8), wood)
+    _box(self, Vector3(1.2, 2.1, 1.1), center + Vector3(3.9, 1.2, -3.1), glass)
+
+    var interior_light := OmniLight3D.new()
+    interior_light.position = center + Vector3(0, 2.75, 0.5)
+    interior_light.omni_range = 13.0
+    interior_light.light_energy = 1.7
+    interior_light.light_color = Color(1.0, 0.82, 0.62)
+    add_child(interior_light)
 
 func _make_park() -> void:
     var grass := _material(Color(0.12, 0.34, 0.20))
