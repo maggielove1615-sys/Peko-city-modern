@@ -1,36 +1,70 @@
 extends CharacterBody3D
+
 const SPEED := 6.0
 const JUMP_VELOCITY := 5.0
 var gravity := 18.0
 var camera: Camera3D
 var body_mesh: MeshInstance3D
+var visual_parts: Array[MeshInstance3D] = []
 var collision: CollisionShape3D
 var nearby_vehicle: CharacterBody3D
 var driven_vehicle: CharacterBody3D
 
 func _ready() -> void:
-    body_mesh = MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.42
-    capsule.height = 1.7
-    body_mesh.mesh = capsule
-    body_mesh.position.y = 0.85
-    var body_material := StandardMaterial3D.new()
-    body_material.albedo_color = Color(0.18, 0.62, 0.92)
-    body_mesh.material_override = body_material
-    add_child(body_mesh)
+    var shirt := _mat(Color(0.08, 0.48, 0.88))
+    var skin := _mat(Color(0.76, 0.53, 0.36))
+    var pants := _mat(Color(0.08, 0.12, 0.20))
+    body_mesh = _capsule_part(Vector3(0, 1.02, 0), 0.30, 1.05, shirt)
+    _sphere_part(Vector3(0, 1.80, 0), 0.27, skin)
+    for side in [-1.0, 1.0]:
+        var arm := _capsule_part(Vector3(side * 0.36, 1.12, 0), 0.105, 0.72, shirt)
+        arm.rotation_degrees.z = 90
+        _capsule_part(Vector3(side * 0.14, 0.38, 0), 0.12, 0.72, pants)
+
     collision = CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
-    shape.radius = 0.42
-    shape.height = 1.7
+    shape.radius = 0.30
+    shape.height = 1.8
     collision.shape = shape
-    collision.position.y = 0.85
+    collision.position.y = 0.9
     add_child(collision)
+
     camera = Camera3D.new()
     camera.position = Vector3(0, 5.0, 8.5)
     camera.current = true
+    camera.fov = 72.0
+    camera.far = 180.0
     add_child(camera)
     camera.look_at(global_position + Vector3(0, 1, 0), Vector3.UP)
+
+func _mat(color: Color) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.78
+    return material
+
+func _capsule_part(pos: Vector3, radius: float, height: float, material: Material) -> MeshInstance3D:
+    var part := MeshInstance3D.new()
+    var mesh := CapsuleMesh.new()
+    mesh.radius = radius
+    mesh.height = height
+    part.mesh = mesh
+    part.position = pos
+    part.material_override = material
+    add_child(part)
+    visual_parts.append(part)
+    return part
+
+func _sphere_part(pos: Vector3, radius: float, material: Material) -> void:
+    var part := MeshInstance3D.new()
+    var mesh := SphereMesh.new()
+    mesh.radius = radius
+    mesh.height = radius * 2.0
+    part.mesh = mesh
+    part.position = pos
+    part.material_override = material
+    add_child(part)
+    visual_parts.append(part)
 
 func _physics_process(delta: float) -> void:
     _find_nearby_vehicle()
@@ -52,6 +86,7 @@ func _physics_process(delta: float) -> void:
         direction = direction.normalized()
         velocity.x = direction.x * SPEED
         velocity.z = direction.z * SPEED
+        rotation.y = atan2(direction.x, direction.z)
     else:
         velocity.x = move_toward(velocity.x, 0.0, SPEED * 5.0 * delta)
         velocity.z = move_toward(velocity.z, 0.0, SPEED * 5.0 * delta)
@@ -74,7 +109,8 @@ func _find_nearby_vehicle() -> void:
 func _enter_vehicle() -> void:
     driven_vehicle = nearby_vehicle
     driven_vehicle.set("is_occupied", true)
-    body_mesh.visible = false
+    for part in visual_parts:
+        part.visible = false
     collision.disabled = true
     camera.current = false
     driven_vehicle.call("activate_camera")
@@ -88,7 +124,8 @@ func _exit_vehicle() -> void:
     global_position = car.global_position + car.global_transform.basis.x * 2.0 + Vector3(0, 0.2, 0)
     velocity = Vector3.ZERO
     driven_vehicle = null
-    body_mesh.visible = true
+    for part in visual_parts:
+        part.visible = true
     collision.disabled = false
     camera.current = true
     _update_camera()
