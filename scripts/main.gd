@@ -2,15 +2,24 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const NPC_SCRIPT = preload("res://scripts/npc.gd")
+const TRAFFIC_CAR_SCRIPT = preload("res://scripts/traffic_car.gd")
 
 var street_lights: Array[OmniLight3D] = []
 var lights_on := true
+var is_night := false
+var sun_light: DirectionalLight3D
+var world_environment: WorldEnvironment
+var signal_lights: Array[OmniLight3D] = []
+var signal_timer := 0.0
+var signal_is_green := true
 
 func _ready() -> void:
     _make_environment()
     _make_city()
     _make_player()
     _make_pedestrians()
+    _make_traffic()
+    _make_traffic_signals()
     _make_mobile_controls()
 
 func _material(color: Color, roughness := 0.85) -> StandardMaterial3D:
@@ -31,6 +40,7 @@ func _box(parent: Node3D, size: Vector3, position: Vector3, material: Material) 
 
 func _make_environment() -> void:
     var world := WorldEnvironment.new()
+    world_environment = world
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
     environment.sky = Sky.new()
@@ -41,10 +51,10 @@ func _make_environment() -> void:
     world.environment = environment
     add_child(world)
 
-    var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -30, 0)
-    sun.light_energy = 1.1
-    add_child(sun)
+    sun_light = DirectionalLight3D.new()
+    sun_light.rotation_degrees = Vector3(-48, -30, 0)
+    sun_light.light_energy = 1.1
+    add_child(sun_light)
 
 func _make_city() -> void:
     var ground_mat := _material(Color(0.16, 0.19, 0.20))
@@ -100,6 +110,45 @@ func _make_pedestrians() -> void:
         npc.set_script(NPC_SCRIPT)
         add_child(npc)
 
+func _make_traffic() -> void:
+    for i in range(3):
+        var car := Node3D.new()
+        car.name = "TrafficCar_%d" % i
+        car.set_script(TRAFFIC_CAR_SCRIPT)
+        car.set("start_x", -42.0 - i * 25.0)
+        car.set("end_x", 42.0)
+        car.set("lane_z", -3.0)
+        car.set("speed", 3.5 + i * 0.7)
+        add_child(car)
+
+func _make_traffic_signals() -> void:
+    for offset in [Vector3(9.0, 3.0, -9.0), Vector3(-9.0, 3.0, 9.0)]:
+        _box(self, Vector3(0.16, 5.5, 0.16), offset + Vector3(0, -1.0, 0), _material(Color(0.12,0.13,0.15)))
+        var signal_lamp := OmniLight3D.new()
+        signal_lamp.position = offset
+        signal_lamp.omni_range = 5.0
+        signal_lamp.light_color = Color(1.0, 0.05, 0.03)
+        signal_lamp.light_energy = 1.5
+        add_child(signal_lamp)
+        signal_lights.append(signal_lamp)
+
+func _process(delta: float) -> void:
+    signal_timer += delta
+    if signal_timer >= 5.0:
+        signal_timer = 0.0
+        signal_is_green = not signal_is_green
+        for lamp in signal_lights:
+            lamp.light_color = Color(0.1, 1.0, 0.15) if signal_is_green else Color(1.0, 0.05, 0.03)
+
+func _toggle_day_night(button: Button) -> void:
+    is_night = not is_night
+    sun_light.light_energy = 0.12 if is_night else 1.1
+    world_environment.environment.ambient_light_energy = 0.22 if is_night else 0.7
+    world_environment.environment.ambient_light_color = Color(0.12, 0.16, 0.25) if is_night else Color(0.55, 0.62, 0.75)
+    for lamp in street_lights:
+        lamp.visible = lights_on and is_night
+    button.text = "DÍA" if is_night else "NOCHE"
+
 func _make_mobile_controls() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
@@ -126,6 +175,11 @@ func _make_mobile_controls() -> void:
     light_button.custom_minimum_size = Vector2(140, 52)
     light_button.pressed.connect(_toggle_lights.bind(light_button))
     right_panel.add_child(light_button)
+    var day_button := Button.new()
+    day_button.text = "NOCHE"
+    day_button.custom_minimum_size = Vector2(140, 52)
+    day_button.pressed.connect(_toggle_day_night.bind(day_button))
+    right_panel.add_child(day_button)
 
 func _add_action_button(parent: Control, caption: String, action: String) -> void:
     var button := Button.new()
@@ -138,5 +192,5 @@ func _add_action_button(parent: Control, caption: String, action: String) -> voi
 func _toggle_lights(button: Button) -> void:
     lights_on = not lights_on
     for lamp in street_lights:
-        lamp.visible = lights_on
+        lamp.visible = lights_on and is_night
     button.text = "LUCES: ON" if lights_on else "LUCES: OFF"
