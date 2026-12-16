@@ -209,6 +209,8 @@ func _draw() -> void:
     for x in range(0, 1800, 55):
         draw_line(Vector2(float(x), 570), Vector2(float(x), 720), Color("#c98f6e"), 2.0)
     draw_line(Vector2(0, 570), Vector2(1800, 570), Color("#a96e60"), 8.0)
+    if dragging_decor >= 0:
+        draw_arc(decor_positions[dragging_decor] + Vector2(0, -25), 34, 0, TAU, 32, Color("#fff2a8"), 3.0)
     _draw_avatar(Vector2(player_x, player_y - 12.0))
     draw_set_transform(Vector2.ZERO)
     # HUD and room labels.
@@ -370,8 +372,6 @@ func _draw_plant(p: Vector2) -> void:
     draw_circle(p + Vector2(-15, -40), 16, Color("#80c58c"))
     draw_circle(p + Vector2(15, -52), 17, Color("#6bb47b"))
     draw_circle(p + Vector2(0, -68), 15, Color("#9ad18d"))
-    if dragging_decor >= 0:
-        draw_arc(p + Vector2(0, -25), 34, 0, TAU, 32, Color("#fff2a8"), 3.0)
 
 func _draw_avatar(p: Vector2) -> void:
     # Original cute chibi avatar, with swappable hair and outfit palettes.
